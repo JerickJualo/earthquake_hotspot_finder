@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { getSummary, queryString } from "./api.js";
+import { getForecast, getSummary, queryString } from "./api.js";
 
 describe("API client", () => {
   afterEach(() => vi.unstubAllGlobals());
@@ -40,5 +40,23 @@ describe("API client", () => {
     );
 
     await expect(getSummary({})).rejects.toMatchObject({ status: 503, message: "Database is not ready" });
+  });
+
+  it("calls the controlled experimental forecast endpoint", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ selected_model: "historical_mean" }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(getForecast({
+      import_id: "phivolcs-2020-2026-m5plus-v1",
+      geography: "philippines",
+      time_scale: "month",
+      horizon: 6,
+    })).resolves.toEqual({ selected_model: "historical_mean" });
+    expect(fetchMock).toHaveBeenCalledWith(
+      "http://localhost:8000/api/v1/analytics/forecast?import_id=phivolcs-2020-2026-m5plus-v1&geography=philippines&time_scale=month&horizon=6",
+    );
   });
 });

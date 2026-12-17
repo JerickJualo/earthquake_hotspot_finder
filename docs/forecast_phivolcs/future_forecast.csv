@@ -1,7 +1,7 @@
-month,forecast_count,model
-2026-10,8.178116958250856,poisson_regression
-2026-11,8.634453202401236,poisson_regression
-2026-12,9.020174754757525,poisson_regression
-2027-01,9.22681653609808,poisson_regression
-2027-02,9.197160846976008,poisson_regression
-2027-03,8.952394275988995,poisson_regression
+month,forecast_count,lower_95,upper_95,historical_mean_baseline,previous_period_baseline,seasonal_naive_baseline,model,uncertainty_method,source_name,import_id,observed_start_month,observed_end_month,forecast_scope,scientific_disclaimer
+2026-10,6.864197530864198,0.0,22.0,6.864197530864198,1.0,20.0,historical_mean,Negative Binomial predictive count interval using empirical historical dispersion,PHIVOLCS,phivolcs-2020-2026-m5plus-v1,2020-01,2026-09,historical dataset-relative PHIVOLCS M5+ catalogue count,"Experimental count forecast; not an earthquake prediction, warning, or hazard estimate."
+2026-11,6.864197530864198,0.0,22.0,6.864197530864198,1.0,5.0,historical_mean,Negative Binomial predictive count interval using empirical historical dispersion,PHIVOLCS,phivolcs-2020-2026-m5plus-v1,2020-01,2026-09,historical dataset-relative PHIVOLCS M5+ catalogue count,"Experimental count forecast; not an earthquake prediction, warning, or hazard estimate."
+2026-12,6.864197530864198,0.0,22.0,6.864197530864198,1.0,3.0,historical_mean,Negative Binomial predictive count interval using empirical historical dispersion,PHIVOLCS,phivolcs-2020-2026-m5plus-v1,2020-01,2026-09,historical dataset-relative PHIVOLCS M5+ catalogue count,"Experimental count forecast; not an earthquake prediction, warning, or hazard estimate."
+2027-01,6.864197530864198,0.0,22.0,6.864197530864198,1.0,15.0,historical_mean,Negative Binomial predictive count interval using empirical historical dispersion,PHIVOLCS,phivolcs-2020-2026-m5plus-v1,2020-01,2026-09,historical dataset-relative PHIVOLCS M5+ catalogue count,"Experimental count forecast; not an earthquake prediction, warning, or hazard estimate."
+2027-02,6.864197530864198,0.0,22.0,6.864197530864198,1.0,5.0,historical_mean,Negative Binomial predictive count interval using empirical historical dispersion,PHIVOLCS,phivolcs-2020-2026-m5plus-v1,2020-01,2026-09,historical dataset-relative PHIVOLCS M5+ catalogue count,"Experimental count forecast; not an earthquake prediction, warning, or hazard estimate."
+2027-03,6.864197530864198,0.0,22.0,6.864197530864198,1.0,1.0,historical_mean,Negative Binomial predictive count interval using empirical historical dispersion,PHIVOLCS,phivolcs-2020-2026-m5plus-v1,2020-01,2026-09,historical dataset-relative PHIVOLCS M5+ catalogue count,"Experimental count forecast; not an earthquake prediction, warning, or hazard estimate."

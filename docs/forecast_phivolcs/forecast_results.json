@@ -15,9 +15,17 @@
     "target_minimum_magnitude": 5.0,
     "minimum_training_months": 24,
     "seasonal_period_months": 12,
-    "poisson_alpha": 1.0
+    "poisson_alpha": 1.0,
+    "negative_binomial_l2": 0.0001
   },
-  "model_selection_rule": "lowest rolling one-step MAE; RMSE then model name break ties",
+  "availability_rules": {
+    "philippines_wide_monthly": "supported",
+    "philippines_wide_yearly": "aggregate monthly forecasts only",
+    "philippines_wide_weekly": "experimental and not exposed by this output",
+    "region": "unsupported until reviewed region assignment is available",
+    "province": "unsupported unless area sufficiency gate passes",
+    "city": "disabled until reliable city fields and boundaries are available"
+  },
   "evaluation": {
     "evaluation_period": {
       "first_test_month": "2022-01",
@@ -26,6 +34,16 @@
       "minimum_training_months": 24
     },
     "metrics": {
+      "historical_mean": {
+        "mae": 3.8501348193361142,
+        "rmse": 6.920609178331849,
+        "mean_poisson_deviance": 4.448690938598534
+      },
+      "previous_period": {
+        "mae": 5.5964912280701755,
+        "rmse": 9.574271077563381,
+        "mean_poisson_deviance": 7.280102097870067
+      },
       "seasonal_naive": {
         "mae": 4.842105263157895,
         "rmse": 8.918736437922291,
@@ -35,40 +53,153 @@
         "mae": 4.671105300098351,
         "rmse": 7.2750193628573125,
         "mean_poisson_deviance": 4.899014190552943
+      },
+      "negative_binomial": {
+        "mae": 4.7061407294668145,
+        "rmse": 7.288117474405616,
+        "mean_poisson_deviance": 4.924983245064266
       }
     },
-    "selected_model_by_mae": "poisson_regression"
+    "best_baseline_by_mae": "historical_mean",
+    "best_candidate_by_mae": "poisson_regression",
+    "overdispersion_check": {
+      "mean_monthly_count": 6.864197530864198,
+      "sample_variance_monthly_count": 34.86882716049383,
+      "variance_to_mean_ratio": 5.079811151079137,
+      "negative_binomial_justified": true
+    },
+    "candidate_consistency": {
+      "poisson_regression": {
+        "comparison_baseline": "historical_mean",
+        "beats_baseline_on_mae": false,
+        "strict_one_step_error_win_rate": 0.3684210526315789,
+        "tie_rate": 0.0,
+        "beats_baseline_consistently": false,
+        "rolling_95_percent_interval_coverage": 0.7894736842105263
+      },
+      "negative_binomial": {
+        "comparison_baseline": "historical_mean",
+        "beats_baseline_on_mae": false,
+        "strict_one_step_error_win_rate": 0.38596491228070173,
+        "tie_rate": 0.0,
+        "beats_baseline_consistently": false,
+        "rolling_95_percent_interval_coverage": 0.9122807017543859
+      }
+    },
+    "selected_model": "historical_mean",
+    "selected_model_reason": "No candidate model consistently beats the best baseline; use the best baseline"
+  },
+  "historical_comparison": {
+    "historical_mean_monthly_count": 6.864197530864198,
+    "last_observed_month_count": 1,
+    "same_month_previous_year_count": 20
+  },
+  "uncertainty": {
+    "coverage_label": "95% predictive count range",
+    "meaning": "A model-based range for future catalogue counts; not a confidence interval for earthquake occurrence or hazard."
   },
   "forecast": [
     {
       "month": "2026-10",
-      "forecast_count": 8.178116958250856,
-      "model": "poisson_regression"
+      "forecast_count": 6.864197530864198,
+      "lower_95": 0.0,
+      "upper_95": 22.0,
+      "historical_mean_baseline": 6.864197530864198,
+      "previous_period_baseline": 1.0,
+      "seasonal_naive_baseline": 20.0,
+      "model": "historical_mean",
+      "uncertainty_method": "Negative Binomial predictive count interval using empirical historical dispersion",
+      "source_name": "PHIVOLCS",
+      "import_id": "phivolcs-2020-2026-m5plus-v1",
+      "observed_start_month": "2020-01",
+      "observed_end_month": "2026-09",
+      "forecast_scope": "historical dataset-relative PHIVOLCS M5+ catalogue count",
+      "scientific_disclaimer": "Experimental count forecast; not an earthquake prediction, warning, or hazard estimate."
     },
     {
       "month": "2026-11",
-      "forecast_count": 8.634453202401236,
-      "model": "poisson_regression"
+      "forecast_count": 6.864197530864198,
+      "lower_95": 0.0,
+      "upper_95": 22.0,
+      "historical_mean_baseline": 6.864197530864198,
+      "previous_period_baseline": 1.0,
+      "seasonal_naive_baseline": 5.0,
+      "model": "historical_mean",
+      "uncertainty_method": "Negative Binomial predictive count interval using empirical historical dispersion",
+      "source_name": "PHIVOLCS",
+      "import_id": "phivolcs-2020-2026-m5plus-v1",
+      "observed_start_month": "2020-01",
+      "observed_end_month": "2026-09",
+      "forecast_scope": "historical dataset-relative PHIVOLCS M5+ catalogue count",
+      "scientific_disclaimer": "Experimental count forecast; not an earthquake prediction, warning, or hazard estimate."
     },
     {
       "month": "2026-12",
-      "forecast_count": 9.020174754757525,
-      "model": "poisson_regression"
+      "forecast_count": 6.864197530864198,
+      "lower_95": 0.0,
+      "upper_95": 22.0,
+      "historical_mean_baseline": 6.864197530864198,
+      "previous_period_baseline": 1.0,
+      "seasonal_naive_baseline": 3.0,
+      "model": "historical_mean",
+      "uncertainty_method": "Negative Binomial predictive count interval using empirical historical dispersion",
+      "source_name": "PHIVOLCS",
+      "import_id": "phivolcs-2020-2026-m5plus-v1",
+      "observed_start_month": "2020-01",
+      "observed_end_month": "2026-09",
+      "forecast_scope": "historical dataset-relative PHIVOLCS M5+ catalogue count",
+      "scientific_disclaimer": "Experimental count forecast; not an earthquake prediction, warning, or hazard estimate."
     },
     {
       "month": "2027-01",
-      "forecast_count": 9.22681653609808,
-      "model": "poisson_regression"
+      "forecast_count": 6.864197530864198,
+      "lower_95": 0.0,
+      "upper_95": 22.0,
+      "historical_mean_baseline": 6.864197530864198,
+      "previous_period_baseline": 1.0,
+      "seasonal_naive_baseline": 15.0,
+      "model": "historical_mean",
+      "uncertainty_method": "Negative Binomial predictive count interval using empirical historical dispersion",
+      "source_name": "PHIVOLCS",
+      "import_id": "phivolcs-2020-2026-m5plus-v1",
+      "observed_start_month": "2020-01",
+      "observed_end_month": "2026-09",
+      "forecast_scope": "historical dataset-relative PHIVOLCS M5+ catalogue count",
+      "scientific_disclaimer": "Experimental count forecast; not an earthquake prediction, warning, or hazard estimate."
     },
     {
       "month": "2027-02",
-      "forecast_count": 9.197160846976008,
-      "model": "poisson_regression"
+      "forecast_count": 6.864197530864198,
+      "lower_95": 0.0,
+      "upper_95": 22.0,
+      "historical_mean_baseline": 6.864197530864198,
+      "previous_period_baseline": 1.0,
+      "seasonal_naive_baseline": 5.0,
+      "model": "historical_mean",
+      "uncertainty_method": "Negative Binomial predictive count interval using empirical historical dispersion",
+      "source_name": "PHIVOLCS",
+      "import_id": "phivolcs-2020-2026-m5plus-v1",
+      "observed_start_month": "2020-01",
+      "observed_end_month": "2026-09",
+      "forecast_scope": "historical dataset-relative PHIVOLCS M5+ catalogue count",
+      "scientific_disclaimer": "Experimental count forecast; not an earthquake prediction, warning, or hazard estimate."
     },
     {
       "month": "2027-03",
-      "forecast_count": 8.952394275988995,
-      "model": "poisson_regression"
+      "forecast_count": 6.864197530864198,
+      "lower_95": 0.0,
+      "upper_95": 22.0,
+      "historical_mean_baseline": 6.864197530864198,
+      "previous_period_baseline": 1.0,
+      "seasonal_naive_baseline": 1.0,
+      "model": "historical_mean",
+      "uncertainty_method": "Negative Binomial predictive count interval using empirical historical dispersion",
+      "source_name": "PHIVOLCS",
+      "import_id": "phivolcs-2020-2026-m5plus-v1",
+      "observed_start_month": "2020-01",
+      "observed_end_month": "2026-09",
+      "forecast_scope": "historical dataset-relative PHIVOLCS M5+ catalogue count",
+      "scientific_disclaimer": "Experimental count forecast; not an earthquake prediction, warning, or hazard estimate."
     }
   ],
   "interpretation": [

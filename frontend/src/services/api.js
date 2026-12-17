@@ -66,3 +66,7 @@ export function getClusters(filters, options = {}) {
     ...options,
   });
 }
+
+export function getForecast(params) {
+  return request("/api/v1/analytics/forecast", params);
+}

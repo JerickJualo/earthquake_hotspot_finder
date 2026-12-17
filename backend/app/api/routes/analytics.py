@@ -11,6 +11,7 @@ from app.api.filters import EarthquakeFilterParams, earthquake_filters, filtered
 from app.api.query_helpers import dataframe_records, events_to_frame
 from app.api.schemas import (
     ClusterAnalysisResponse,
+    ForecastResponse,
     ProvinceActivityResponse,
     SummaryResponse,
 )
@@ -23,9 +24,23 @@ from app.services.clustering_service import (
     select_k,
     summarize_clusters,
 )
+from app.services.forecasting_service import (
+    EXPECTED_PHIVOLCS_IMPORT_ID,
+    EXPECTED_PHIVOLCS_SOURCE,
+    ForecastConfig,
+    forecast_from_frame,
+)
 
 
 router = APIRouter(prefix="/api/v1/analytics", tags=["analytics"])
+
+
+FORECAST_LIMITATIONS = [
+    "This forecasts PHIVOLCS catalogue counts, not earthquake occurrence, location, magnitude, hazard, or warnings.",
+    "The supplied catalogue is historical, source-relative, limited to its M5+ scope, and ends in September 2026.",
+    "The forecast is dataset-relative and must not be presented as current monitoring.",
+    "Region, province, city, and weekly forecasts are unavailable until their sufficiency gates pass.",
+]
 
 
 def _all_filtered_events(session: Session, params: EarthquakeFilterParams) -> list[EarthquakeEvent]:
@@ -60,6 +75,131 @@ def province_activity(
         .reset_index(name="earthquake_count")
     )
     return [ProvinceActivityResponse.model_validate(row) for row in dataframe_records(counts)]
+
+
+@router.get("/forecast", response_model=ForecastResponse)
+def experimental_forecast(
+    import_id: str = Query(...),
+    geography: str = Query("philippines"),
+    area: str = Query("Philippines"),
+    time_scale: str = Query("month"),
+    horizon: int = Query(6, ge=1, le=12),
+    session: Session = Depends(get_db),
+) -> ForecastResponse:
+    """Return only approved PHIVOLCS-wide experimental count forecasts."""
+
+    if import_id != EXPECTED_PHIVOLCS_IMPORT_ID:
+        raise HTTPException(
+            status_code=422,
+            detail="Forecasting is restricted to the separate PHIVOLCS research import; USGS is not supported.",
+        )
+    if geography.lower() != "philippines" or area.strip().lower() != "philippines":
+        raise HTTPException(
+            status_code=422,
+            detail="Only Philippines-wide forecasting is currently supported; region, province, and city forecasts are unavailable.",
+        )
+    if time_scale.lower() not in {"month", "year"}:
+        raise HTTPException(
+            status_code=422,
+            detail="Weekly forecasting is experimental and unavailable. Use month or year.",
+        )
+    if time_scale.lower() == "year" and horizon > 3:
+        raise HTTPException(
+            status_code=422,
+            detail="Yearly requests support at most three 12-month periods derived from monthly forecasts.",
+        )
+
+    params = EarthquakeFilterParams(import_id=import_id)
+    events = _all_filtered_events(session, params)
+    if not events:
+        raise HTTPException(status_code=404, detail="No PHIVOLCS records are available for forecasting")
+    frame = events_to_frame(events)
+    try:
+        result = forecast_from_frame(
+            frame,
+            ForecastConfig(horizon_months=horizon if time_scale.lower() == "month" else horizon * 12),
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    monthly = result["monthly"]
+    evaluation = result["evaluation"]
+    future = result["future"].copy()
+    if time_scale.lower() == "year":
+        future["year_group"] = [index // 12 for index in range(len(future))]
+        grouped_rows = []
+        for _, group in future.groupby("year_group", sort=True):
+            grouped_rows.append(
+                {
+                    "month": f"{group.iloc[0]['month']}–{group.iloc[-1]['month']}",
+                    "forecast_count": group["forecast_count"].sum(),
+                    "lower_95": group["lower_95"].sum(),
+                    "upper_95": group["upper_95"].sum(),
+                    "historical_mean_baseline": group["historical_mean_baseline"].sum(),
+                    "previous_period_baseline": group["previous_period_baseline"].sum(),
+                    "seasonal_naive_baseline": group["seasonal_naive_baseline"].sum(),
+                    "model": group.iloc[0]["model"],
+                    "uncertainty_method": group.iloc[0]["uncertainty_method"],
+                }
+            )
+        forecast_rows = grouped_rows
+    else:
+        forecast_rows = future.to_dict(orient="records")
+
+    def point_row(row: dict[str, object]) -> dict[str, object]:
+        return {
+            "period": str(row["month"]),
+            "expected_count": float(row["forecast_count"]),
+            "lower_95": float(row["lower_95"]),
+            "upper_95": float(row["upper_95"]),
+            "historical_mean_baseline": float(row["historical_mean_baseline"]),
+            "previous_period_baseline": float(row["previous_period_baseline"]),
+            "seasonal_naive_baseline": float(row["seasonal_naive_baseline"]),
+            "model": str(row["model"]),
+            "uncertainty_method": str(row["uncertainty_method"]),
+            "source_name": EXPECTED_PHIVOLCS_SOURCE,
+            "import_id": EXPECTED_PHIVOLCS_IMPORT_ID,
+            "observed_start_month": monthly["month"].min().strftime("%Y-%m"),
+            "observed_end_month": monthly["month"].max().strftime("%Y-%m"),
+            "forecast_scope": "historical dataset-relative PHIVOLCS M5+ catalogue count",
+            "scientific_disclaimer": "Experimental count forecast; not an earthquake prediction, warning, or hazard estimate.",
+        }
+
+    return ForecastResponse(
+        source_name=EXPECTED_PHIVOLCS_SOURCE,
+        import_id=EXPECTED_PHIVOLCS_IMPORT_ID,
+        geography="philippines",
+        area="Philippines",
+        time_scale=time_scale.lower(),
+        horizon=horizon,
+        target="Strict PHIVOLCS catalogue records with canonical magnitude >= 5.0",
+        observed_start_month=monthly["month"].min().strftime("%Y-%m"),
+        observed_end_month=monthly["month"].max().strftime("%Y-%m"),
+        input_record_count=len(events),
+        analyzed_m5_plus_record_count=int(monthly["earthquake_count"].sum()),
+        selected_model=evaluation["selected_model"],
+        selected_model_reason=evaluation["selected_model_reason"],
+        historical_comparison={
+            "historical_mean_monthly_count": float(monthly["earthquake_count"].mean()),
+            "last_observed_month_count": int(monthly["earthquake_count"].iloc[-1]),
+            "same_month_previous_year_count": int(
+                monthly["earthquake_count"].iloc[-12]
+            ),
+        },
+        metrics=evaluation["metrics"],
+        candidate_consistency=evaluation["candidate_consistency"],
+        overdispersion_check=evaluation["overdispersion_check"],
+        forecast=[point_row(row) for row in forecast_rows],
+        availability_rules={
+            "philippines_wide_monthly": "supported",
+            "philippines_wide_yearly": "aggregate monthly forecasts only",
+            "philippines_wide_weekly": "experimental and unavailable",
+            "region": "unsupported",
+            "province": "unsupported unless sufficiency gate passes",
+            "city": "disabled",
+        },
+        limitations=FORECAST_LIMITATIONS,
+    )
 
 
 @router.get("/clusters", response_model=ClusterAnalysisResponse)

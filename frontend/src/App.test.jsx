@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { FilterBar, InsightRail } from "./App.jsx";
+import { FilterBar, ForecastControls, InsightRail } from "./App.jsx";
 
 const filters = {
   start_date: "2025-01-01",
@@ -73,5 +73,31 @@ describe("InsightRail", () => {
     rerender(<InsightRail active="temporal" onSelect={onSelect} />);
     fireEvent.click(screen.getByRole("button", { name: "Open Monthly side peek" }));
     expect(onSelect).toHaveBeenLastCalledWith(null);
+  });
+});
+
+describe("ForecastControls", () => {
+  afterEach(cleanup);
+
+  it("keeps the supported geography explicit and resets through the shared owner", () => {
+    const setDraft = vi.fn();
+    const onReset = vi.fn();
+    render(
+      <ForecastControls
+        draft={{ geography: "philippines", area: "Philippines", time_scale: "month", horizon: "6" }}
+        setDraft={setDraft}
+        onSubmit={vi.fn((event) => event.preventDefault())}
+        onReset={onReset}
+        loading={false}
+      />,
+    );
+
+    expect(screen.getByLabelText("Forecast area").value).toBe("Philippines");
+    expect(screen.getByRole("option", { name: "City (disabled)" }).disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText("Time scale"), { target: { value: "year" } });
+    expect(setDraft).toHaveBeenCalledTimes(1);
+    expect(setDraft.mock.calls[0][0]({ geography: "philippines", area: "Philippines", time_scale: "month", horizon: "6" })).toMatchObject({ time_scale: "year", horizon: "1" });
+    fireEvent.click(screen.getByRole("button", { name: "Reset" }));
+    expect(onReset).toHaveBeenCalledTimes(1);
   });
 });

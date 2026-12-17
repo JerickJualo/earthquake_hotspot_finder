@@ -1,8 +1,8 @@
 # Project Status
 
 **Last updated:** 2026-12-17
-**Current phase:** Phase 11 - Predictive-model phase defined, implemented, and validated
-**Frontend development:** Introduction landing page, Map Dashboard, and production build verified
+**Current phase:** Phase 11 - Predictive-model phase and Experimental Forecast feature complete
+**Frontend development:** Introduction landing page, Map Dashboard, Experimental Forecast page, and production build verified
 **Database status:** Local PostgreSQL migration, separate USGS/PHIVOLCS imports, and verification completed successfully
 
 ## Authoritative dataset policy
@@ -73,9 +73,11 @@ PHIVOLCS and USGS remain separate source imports. The application does not merge
 - Applied the PHIVOLCS database migration and imported 557 PHIVOLCS events with 557 separate cluster assignments under `phivolcs-2020-2026-m5plus-v1`.
 - Updated the dashboard default import and source labels to the PHIVOLCS M5+ catalogue while retaining the USGS import separately.
 - Completed the PHIVOLCS dashboard validation pass for scope, API-backed map/province/chart/cluster data, source labels, disclaimers, and dataset separation. See [PHIVOLCS_DASHBOARD_VALIDATION.md](docs/PHIVOLCS_DASHBOARD_VALIDATION.md).
-- Defined and implemented the experimental monthly PHIVOLCS M5+ count-forecasting workflow with seasonal-naive and Poisson-regression comparison. Province-level prediction remains intentionally unsupported. See [FORECASTING_METHODS.md](docs/FORECASTING_METHODS.md).
+- Defined and implemented the experimental monthly PHIVOLCS M5+ count-forecasting workflow with historical-mean, previous-period, seasonal-naive, Poisson, and overdispersion-checked Negative Binomial comparison. Province-level prediction remains intentionally unsupported. See [FORECASTING_METHODS.md](docs/FORECASTING_METHODS.md).
 - Added the formal predictive-model phase definition, locked target/period/metrics/limitations, source/import safeguards, input hashing, and acceptance checklist in [PREDICTIVE_MODEL_PHASE.md](docs/PREDICTIVE_MODEL_PHASE.md).
 - Completed the Order 1-4 scope/data-sufficiency/target/baseline audit. Only Philippines-wide monthly forecasting is approved for the initial interface; the audit and baseline artifacts are under `docs/forecast_phivolcs/`.
+- Completed Orders 5-8: Poisson and overdispersion-justified Negative Binomial comparison, rolling metrics and coverage checks, availability rules, uncertainty ranges, historical baselines, provenance metadata, and scientific disclaimers. The safe selected output currently uses the historical-mean baseline because neither candidate consistently beats it.
+- Completed Orders 9-12: added the PHIVOLCS-only forecast API with monthly and controlled yearly output, strict unsupported/sparse-data rejection, a separate Experimental Forecast frontend page, forecast comparison chart/table, source labels, reset and error states, focused backend/frontend tests, and final forecast research documentation.
 - Extended the summary API response to preserve chart-ready magnitude, depth, and province distributions.
 - Verified the frontend production build with Vite.
 - Added Leaflet and React-Leaflet for the geographic map with clustered event popups.
@@ -205,7 +207,7 @@ Reusable production logic should remain in Python modules or services. Notebooks
 
 ## Current limitations and next actions
 
-1. Review the experimental forecast report and its limitations.
-2. Decide whether forecast results should be exposed in a future clearly-labelled dashboard panel or remain report-only.
-3. If PHIVOLCS issues a revised catalogue, rerun the adapter, strict M5+ monthly series, forecast evaluation, and all dependent validation.
+1. Review the Experimental Forecast page and its limitations before demonstrating results.
+2. If PHIVOLCS issues a revised catalogue, rerun the adapter, strict M5+ monthly series, forecast evaluation, API checks, and frontend validation.
+3. Do not enable weekly, region, province, or city forecasts without a new sufficiency audit and time-ordered evaluation.
 

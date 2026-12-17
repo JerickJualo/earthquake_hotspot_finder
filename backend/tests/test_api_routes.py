@@ -8,6 +8,7 @@ from sqlalchemy.pool import StaticPool
 from app.database.connection import Base, get_db
 from app.database.models import DatasetImport, EarthquakeEvent
 from app.main import app
+from app.services.forecasting_service import EXPECTED_PHIVOLCS_IMPORT_ID, EXPECTED_PHIVOLCS_SOURCE
 
 
 def _seed_session():
@@ -68,6 +69,59 @@ def _seed_session():
     return engine, factory
 
 
+def _seed_phivolcs_forecast_session():
+    engine = create_engine(
+        "sqlite+pysqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    Base.metadata.create_all(engine)
+    factory = sessionmaker(bind=engine)
+    now = datetime.now(timezone.utc)
+    with factory() as session:
+        session.add(
+            DatasetImport(
+                import_id=EXPECTED_PHIVOLCS_IMPORT_ID,
+                source_name=EXPECTED_PHIVOLCS_SOURCE,
+                source_filename="phivolcs-test.csv",
+                source_sha256="b" * 64,
+                dataset_version="test",
+                status="success",
+                row_count=108,
+                started_at=now,
+                completed_at=now,
+                created_at=now,
+            )
+        )
+        event_index = 1
+        for month_index in range(36):
+            year = 2020 + month_index // 12
+            month = month_index % 12 + 1
+            for event_offset in range(month_index % 5 + 1):
+                session.add(
+                    EarthquakeEvent(
+                        import_id=EXPECTED_PHIVOLCS_IMPORT_ID,
+                        source_name=EXPECTED_PHIVOLCS_SOURCE,
+                        source_event_id=f"phivolcs-event-{event_index}",
+                        occurred_at=datetime(year, month, 15, tzinfo=timezone.utc),
+                        latitude=12.0 + event_offset / 100,
+                        longitude=122.0 + event_offset / 100,
+                        depth_km=10.0,
+                        magnitude=5.1,
+                        magnitude_type="Mw",
+                        province_name="Test Province",
+                        geographic_assignment_status="assigned",
+                        source_place_is_philippines_label=True,
+                        record_validation_status="valid_required_fields",
+                        source_payload={"id": f"phivolcs-event-{event_index}"},
+                        created_at=now,
+                    )
+                )
+                event_index += 1
+        session.commit()
+    return engine, factory
+
+
 def test_api_filters_and_analytics():
     engine, factory = _seed_session()
 
@@ -113,6 +167,57 @@ def test_api_filters_and_analytics():
 
         missing = client.get("/api/v1/earthquakes/9999")
         assert missing.status_code == 404
+    finally:
+        app.dependency_overrides.clear()
+        engine.dispose()
+
+
+def test_forecast_endpoint_supports_only_approved_phivolcs_scope():
+    engine, factory = _seed_phivolcs_forecast_session()
+
+    def override_get_db():
+        with factory() as session:
+            yield session
+
+    app.dependency_overrides[get_db] = override_get_db
+    client = TestClient(app)
+    try:
+        monthly = client.get(
+            "/api/v1/analytics/forecast",
+            params={"import_id": EXPECTED_PHIVOLCS_IMPORT_ID, "horizon": 2},
+        )
+        assert monthly.status_code == 200
+        monthly_payload = monthly.json()
+        assert monthly_payload["source_name"] == EXPECTED_PHIVOLCS_SOURCE
+        assert monthly_payload["forecast"][0]["period"] == "2023-01"
+        assert len(monthly_payload["forecast"]) == 2
+        assert monthly_payload["forecast"][0]["lower_95"] >= 0
+        assert monthly_payload["forecast"][0]["upper_95"] >= monthly_payload["forecast"][0]["expected_count"]
+
+        yearly = client.get(
+            "/api/v1/analytics/forecast",
+            params={"import_id": EXPECTED_PHIVOLCS_IMPORT_ID, "time_scale": "year", "horizon": 1},
+        )
+        assert yearly.status_code == 200
+        assert yearly.json()["forecast"][0]["period"] == "2023-01–2023-12"
+
+        weekly = client.get(
+            "/api/v1/analytics/forecast",
+            params={"import_id": EXPECTED_PHIVOLCS_IMPORT_ID, "time_scale": "week"},
+        )
+        assert weekly.status_code == 422
+
+        province = client.get(
+            "/api/v1/analytics/forecast",
+            params={"import_id": EXPECTED_PHIVOLCS_IMPORT_ID, "geography": "province", "area": "Test Province"},
+        )
+        assert province.status_code == 422
+
+        usgs = client.get(
+            "/api/v1/analytics/forecast",
+            params={"import_id": "usgs-2025-development-v1"},
+        )
+        assert usgs.status_code == 422
     finally:
         app.dependency_overrides.clear()
         engine.dispose()

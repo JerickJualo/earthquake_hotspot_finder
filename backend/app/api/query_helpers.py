@@ -40,6 +40,8 @@ def events_to_frame(events: list[EarthquakeEvent]) -> pd.DataFrame:
     rows = [
         {
             "event_id": event.event_id,
+            "source_name": event.source_name,
+            "import_id": event.import_id,
             "source_event_id": event.source_event_id,
             "occurred_at": event.occurred_at,
             "latitude": event.latitude,

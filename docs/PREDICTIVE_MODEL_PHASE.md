@@ -26,22 +26,25 @@ If PHIVOLCS releases a revised catalogue, the observed end month and forecast pe
 - Evaluation: rolling one-step-ahead forecasts from January 2022 through September 2026
 - Number of test origins: 57
 - Baseline: seasonal-naive prediction using the same month in the previous year
-- Comparison model: Poisson regression with trend, sine seasonality, and cosine seasonality
+- Candidate models: Poisson regression and Negative Binomial regression with trend, sine seasonality, and cosine seasonality
 - Metrics: MAE, RMSE, and mean Poisson deviance
-- Selection rule: lowest rolling MAE; RMSE then model name break ties
+- Selection rule: candidate must beat the strongest simple baseline on MAE and win at least half of rolling one-step comparisons; otherwise use the strongest baseline
 
 The protocol is time-ordered. A future month is never used to train an earlier forecast.
 
 ## Current result
 
-The Poisson regression was selected by rolling MAE:
+The historical-mean baseline was selected for the safe output because neither candidate model consistently beat it:
 
 | Model | MAE | RMSE | Mean Poisson deviance |
 |---|---:|---:|---:|
 | Seasonal-naive | 4.842 | 8.919 | 6.772 |
 | Poisson regression | 4.671 | 7.275 | 4.899 |
+| Negative Binomial | 4.706 | 7.288 | 4.925 |
 
-This is a model-comparison result on one historical catalogue. It is not proof that the model can predict future earthquakes.
+The best candidate was Poisson regression, but it beat the historical-mean baseline on only 36.8% of rolling one-step comparisons. Negative Binomial won 38.6%. The historical-mean baseline had MAE 3.850.
+
+The current forecast output therefore uses the historical mean, with a 95% Negative Binomial predictive count range based on empirical historical dispersion. This is a model-comparison result on one historical catalogue, not proof that any model can predict future earthquakes.
 
 ## Explicit limitations
 
@@ -52,7 +55,8 @@ This is a model-comparison result on one historical catalogue. It is not proof t
 - Province-level prediction is not implemented because only 57 records intersected ADM2 polygons and provincial monthly series would be sparse.
 - K-Means is descriptive spatial clustering and is not used as a predictive model.
 - USGS records are not appended to the PHIVOLCS forecast series.
-- Forecasts are report-only for now and are not included as dashboard claims.
+- Forecasts are exposed only in a separate, clearly labelled Experimental Forecast page and API route; they are not part of the Spatial View or descriptive dashboard claims.
+- Initial availability is Philippines-wide monthly, with yearly values aggregated from monthly forecasts. Weekly, region, province, and city outputs remain gated or disabled.
 
 ## Acceptance checklist
 
@@ -66,6 +70,8 @@ This is a model-comparison result on one historical catalogue. It is not proof t
 - [x] Province-level prediction explicitly excluded
 - [x] Scientific limitations documented
 - [x] Backend tests and frontend regression/build checks passed
+- [x] Forecast API rejects unsupported geography, weekly requests, non-PHIVOLCS imports, and insufficient data
+- [x] Separate frontend forecast page includes controls, comparison chart, source labels, and limitations
 
 Run the phase from `backend/`:
 
@@ -74,6 +80,8 @@ Run the phase from `backend/`:
 ```
 
 The implementation is in `backend/app/services/forecasting_service.py`; generated outputs are in `docs/forecast_phivolcs/`.
+
+Orders 5-12 are complete: both suitable count-model candidates were trained when justified by overdispersion, rolling evaluation and predictive coverage were reported, availability gates were applied, the safe forecast API and separate frontend feature were added, and each generated forecast row carries source, import, observed coverage, model, uncertainty, and disclaimer metadata.
 
 Before adding another geography or time scale, rerun the scope gate:
 

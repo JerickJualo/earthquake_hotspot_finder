@@ -26,8 +26,19 @@ def test_forecast_evaluation_is_time_ordered_and_returns_both_models():
     )
     assert result["evaluation_period"]["first_test_month"] == "2022-01"
     assert result["evaluation_period"]["one_step_origins"] == 12
-    assert set(result["metrics"]) == {"seasonal_naive", "poisson_regression"}
-    assert result["selected_model_by_mae"] in result["metrics"]
+    assert set(result["metrics"]) == {
+        "historical_mean",
+        "previous_period",
+        "seasonal_naive",
+        "poisson_regression",
+        "negative_binomial",
+    }
+    assert result["selected_model"] in result["metrics"]
+    assert set(result["candidate_consistency"]) == {
+        "poisson_regression",
+        "negative_binomial",
+    }
+    assert result["overdispersion_check"]["negative_binomial_justified"]
 
 
 def test_forecast_future_returns_dataset_relative_months():
@@ -36,6 +47,8 @@ def test_forecast_future_returns_dataset_relative_months():
     )
     assert result["month"].tolist() == ["2023-01", "2023-02", "2023-03"]
     assert (result["forecast_count"] >= 0).all()
+    assert (result["lower_95"] <= result["upper_95"]).all()
+    assert "historical_mean_baseline" in result
 
 
 def test_load_monthly_counts_fills_missing_months(tmp_path):

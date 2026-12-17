@@ -70,3 +70,44 @@ class ClusterAnalysisResponse(BaseModel):
     evaluation: list[dict[str, Any]]
     summaries: list[dict[str, Any]]
     assignments: list[dict[str, Any]] | None = None
+
+
+class ForecastPointResponse(BaseModel):
+    period: str
+    expected_count: float
+    lower_95: float
+    upper_95: float
+    historical_mean_baseline: float
+    previous_period_baseline: float
+    seasonal_naive_baseline: float
+    model: str
+    uncertainty_method: str
+    source_name: str
+    import_id: str
+    observed_start_month: str
+    observed_end_month: str
+    forecast_scope: str
+    scientific_disclaimer: str
+
+
+class ForecastResponse(BaseModel):
+    source_name: str
+    import_id: str
+    geography: str
+    area: str
+    time_scale: str
+    horizon: int
+    target: str
+    observed_start_month: str
+    observed_end_month: str
+    input_record_count: int
+    analyzed_m5_plus_record_count: int
+    selected_model: str
+    selected_model_reason: str
+    historical_comparison: dict[str, Any]
+    metrics: dict[str, dict[str, float]]
+    candidate_consistency: dict[str, dict[str, Any]]
+    overdispersion_check: dict[str, Any]
+    forecast: list[ForecastPointResponse]
+    availability_rules: dict[str, str]
+    limitations: list[str]

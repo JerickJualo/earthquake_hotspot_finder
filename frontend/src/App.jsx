@@ -23,6 +23,7 @@ import {
   ApiError,
   getClusters,
   getEarthquakes,
+  getForecast,
   getHealth,
   getProvinceActivity,
   getReadiness,
@@ -54,6 +55,14 @@ const PHILIPPINES_BOUNDS = [
   [4.2, 116.5],
   [21.6, 127.5],
 ];
+
+const DEFAULT_FORECAST_FILTERS = {
+  import_id: import.meta.env.VITE_DEFAULT_IMPORT_ID || "phivolcs-2020-2026-m5plus-v1",
+  geography: "philippines",
+  area: "Philippines",
+  time_scale: "month",
+  horizon: "6",
+};
 
 function formatNumber(value, digits = 0) {
   if (value === null || value === undefined || Number.isNaN(Number(value))) return "—";
@@ -489,7 +498,143 @@ function InsightPeek({ active, summary, dashboard, onClose }) {
   );
 }
 
-function LandingPage({ onOpenDashboard }) {
+export function ForecastControls({ draft, setDraft, onSubmit, onReset, loading }) {
+  function update(key, value) {
+    setDraft((current) => ({
+      ...current,
+      [key]: value,
+      ...(key === "time_scale" && value === "year" ? { horizon: "1" } : {}),
+    }));
+  }
+
+  return (
+    <form className="filter-panel forecast-controls" onSubmit={onSubmit}>
+      <div className="filter-heading">
+        <div><p className="section-kicker">Dataset-relative count forecast</p><h2>Forecast controls</h2></div>
+        <span className="filter-note">PHIVOLCS only</span>
+      </div>
+      <div className="forecast-control-grid">
+        <label>
+          <span>Geography</span>
+          <select value={draft.geography} onChange={(event) => update("geography", event.target.value)}>
+            <option value="philippines">Philippines-wide</option>
+            <option value="province" disabled>Province (not available)</option>
+            <option value="region" disabled>Region (not available)</option>
+            <option value="city" disabled>City (disabled)</option>
+          </select>
+        </label>
+        <label><span>Area</span><input value={draft.area} readOnly aria-label="Forecast area" /></label>
+        <label>
+          <span>Time scale</span>
+          <select value={draft.time_scale} onChange={(event) => update("time_scale", event.target.value)}>
+            <option value="month">Month</option>
+            <option value="year">Year (12-month aggregate)</option>
+            <option value="week" disabled>Week (unavailable)</option>
+          </select>
+        </label>
+        <label>
+          <span>Future periods</span>
+          <select value={draft.horizon} onChange={(event) => update("horizon", event.target.value)}>
+            {(draft.time_scale === "year" ? [1, 2, 3] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]).map((value) => (
+              <option value={value} key={value}>{value} {draft.time_scale === "year" ? "year" : "month"}{value === 1 ? "" : "s"}</option>
+            ))}
+          </select>
+        </label>
+        <div className="filter-actions">
+          <button className="primary-button" type="submit" disabled={loading}>{loading ? "Calculating…" : "Run forecast"}</button>
+          <button className="quiet-button" type="button" onClick={onReset} disabled={loading}>Reset</button>
+        </div>
+      </div>
+    </form>
+  );
+}
+
+function ForecastComparisonChart({ points }) {
+  if (!points?.length) return <p className="empty-state">No forecast points are available.</p>;
+  return (
+    <div className="recharts-box forecast-chart" aria-label="Forecast and historical baseline comparison">
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={points} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
+          <CartesianGrid stroke="rgba(190, 211, 236, 0.09)" vertical={false} />
+          <XAxis dataKey="period" axisLine={false} tickLine={false} tick={{ fill: "#8f9eb2", fontSize: 10 }} />
+          <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fill: "#8f9eb2", fontSize: 10 }} />
+          <Tooltip
+            cursor={{ fill: "rgba(109, 181, 255, 0.08)" }}
+            contentStyle={{ background: "#172438", border: "1px solid rgba(190, 211, 236, 0.18)", borderRadius: 8, color: "#e7edf5", fontSize: 12 }}
+            formatter={(value, name) => [formatNumber(value, 1), name === "expected_count" ? "Expected count" : "Historical mean"]}
+          />
+          <Bar dataKey="expected_count" name="expected_count" fill="#66d9c2" radius={[5, 5, 0, 0]} barSize={18} />
+          <Bar dataKey="historical_mean_baseline" name="historical_mean_baseline" fill="#6db5ff" radius={[5, 5, 0, 0]} barSize={18} />
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+export function ExperimentalForecastPage() {
+  const [draft, setDraft] = useState(DEFAULT_FORECAST_FILTERS);
+  const [applied, setApplied] = useState(DEFAULT_FORECAST_FILTERS);
+  const [forecast, setForecast] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const loadForecast = useCallback(async (params) => {
+    setLoading(true);
+    setError("");
+    try {
+      setForecast(await getForecast(params));
+    } catch (requestError) {
+      setForecast(null);
+      setError(errorMessage(requestError));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { loadForecast(applied); }, [applied, loadForecast]);
+
+  function submitForecast(event) {
+    event.preventDefault();
+    setApplied({ ...draft });
+  }
+
+  function resetForecast() {
+    setDraft(DEFAULT_FORECAST_FILTERS);
+    setApplied(DEFAULT_FORECAST_FILTERS);
+  }
+
+  return (
+    <section className="forecast-page-content">
+      <div className="dashboard-context-header">
+        <div><p className="eyebrow">Experimental forecast</p><h1>Estimate catalogue counts.</h1><p className="intro-copy">Explore a cautious, historical count forecast for the PHIVOLCS M5+ catalogue. This page is separate from the spatial view.</p></div>
+        <div className="dashboard-context-note"><span className="note-icon">!</span><span>These are dataset-relative statistical estimates, not earthquake predictions, warnings, or hazard forecasts.</span></div>
+      </div>
+
+      <ForecastControls draft={draft} setDraft={setDraft} onSubmit={submitForecast} onReset={resetForecast} loading={loading} />
+      {error && <section className="error-banner" role="alert"><div><strong>Forecast unavailable</strong><p>{error}</p></div><button className="quiet-button" type="button" onClick={() => loadForecast(applied)}>Try again</button></section>}
+      {loading && !forecast ? (
+        <section className="loading-panel"><div className="spinner" /><p>Calculating the experimental forecast…</p></section>
+      ) : forecast ? (
+        <>
+          <section className="summary-grid forecast-summary" aria-label="Forecast summary">
+            <SummaryCard label="Selected model" value={forecast.selected_model.replaceAll("_", " ")} detail="Chosen after rolling historical evaluation" accent="green" />
+            <SummaryCard label="Observed catalogue" value={`${formatNumber(forecast.analyzed_m5_plus_record_count)} M5+`} detail={`${forecast.observed_start_month} — ${forecast.observed_end_month}`} accent="blue" />
+            <SummaryCard label="First expected count" value={formatNumber(forecast.forecast[0]?.expected_count, 1)} detail={`${forecast.time_scale}: ${forecast.forecast[0]?.period}`} accent="coral" />
+            <SummaryCard label="Source" value="PHIVOLCS" detail="Separate controlled import; USGS excluded" accent="violet" />
+          </section>
+          <section className="forecast-result-grid">
+            <article className="panel"><div className="panel-heading"><div><p className="section-kicker">Historical comparison</p><h2>Expected count vs baseline</h2></div><span className="panel-unit">catalogue records</span></div><ForecastComparisonChart points={forecast.forecast} /><p className="small-note">The table ranges below are 95% predictive count ranges. They are not confidence intervals for earthquake occurrence.</p></article>
+            <article className="panel forecast-explanation"><div className="panel-heading"><div><p className="section-kicker">How to read this</p><h2>{forecast.selected_model.replaceAll("_", " ")}</h2></div></div><p className="panel-copy">{forecast.selected_model_reason}. The service compares a historical mean, previous-period, seasonal-naive, Poisson, and Negative Binomial count model using time-ordered testing.</p><div className="mini-callout"><strong>{formatNumber(forecast.historical_comparison.historical_mean_monthly_count, 2)}</strong><span>historical mean records per month</span></div><p className="small-note">Observed source: {forecast.source_name} · import {forecast.import_id}. Target: {forecast.target}.</p></article>
+          </section>
+          <section className="panel forecast-table-panel"><div className="panel-heading"><div><p className="section-kicker">Forecast output</p><h2>Expected catalogue records</h2></div><span className="panel-unit">{forecast.time_scale}-relative periods</span></div><div className="table-scroll"><table className="forecast-table"><thead><tr><th>Period</th><th>Expected</th><th>95% predictive range</th><th>Historical mean</th><th>Model</th></tr></thead><tbody>{forecast.forecast.map((point) => <tr key={point.period}><td><strong>{point.period}</strong></td><td>{formatNumber(point.expected_count, 1)}</td><td>{formatNumber(point.lower_95)} — {formatNumber(point.upper_95)}</td><td>{formatNumber(point.historical_mean_baseline, 1)}</td><td>{point.model.replaceAll("_", " ")}</td></tr>)}</tbody></table></div></section>
+          <section className="forecast-disclaimer" aria-label="Forecast limitations"><p className="section-kicker">Limitations and disclaimer</p><h2>Do not treat this as an earthquake prediction.</h2><ul>{forecast.limitations.map((limitation) => <li key={limitation}>{limitation}</li>)}</ul></section>
+        </>
+      ) : null}
+    </section>
+  );
+}
+
+function LandingPage({ onOpenDashboard, onOpenForecast }) {
   return (
     <section className="landing-page-content">
       <div className="landing-hero">
@@ -497,6 +642,7 @@ function LandingPage({ onOpenDashboard }) {
           <p className="eyebrow">Philippine earthquake analytics</p>
           <h1>Read the pattern.<br /><em>Question the conclusion.</em></h1>
           <p className="intro-copy">Explore where and when earthquake records appear across the Philippines through a transparent, map-first research workspace.</p>
+          <button className="quiet-button landing-forecast-cta" type="button" onClick={onOpenForecast}>Open Experimental Forecast</button>
           <button className="primary-button landing-cta" type="button" onClick={onOpenDashboard}>Open Map Dashboard <span aria-hidden="true">→</span></button>
         </div>
         <div className="landing-note">
@@ -520,7 +666,7 @@ function LandingPage({ onOpenDashboard }) {
 }
 
 function App() {
-  const [page, setPage] = useState(() => (window.location.hash === "#dashboard" ? "dashboard" : "landing"));
+  const [page, setPage] = useState(() => (window.location.hash === "#dashboard" ? "dashboard" : window.location.hash === "#forecast" ? "forecast" : "landing"));
   const [draftFilters, setDraftFilters] = useState(DEFAULT_FILTERS);
   const [appliedFilters, setAppliedFilters] = useState(DEFAULT_FILTERS);
   const [dashboard, setDashboard] = useState(null);
@@ -530,14 +676,14 @@ function App() {
   const [activeInsight, setActiveInsight] = useState(null);
 
   const navigateTo = useCallback((nextPage) => {
-    const nextHash = nextPage === "dashboard" ? "#dashboard" : window.location.pathname;
+    const nextHash = nextPage === "dashboard" ? "#dashboard" : nextPage === "forecast" ? "#forecast" : window.location.pathname;
     window.history.pushState({}, "", nextHash);
     setPage(nextPage);
     if (nextPage === "landing") setActiveInsight(null);
   }, []);
 
   useEffect(() => {
-    const syncPage = () => setPage(window.location.hash === "#dashboard" ? "dashboard" : "landing");
+    const syncPage = () => setPage(window.location.hash === "#dashboard" ? "dashboard" : window.location.hash === "#forecast" ? "forecast" : "landing");
     window.addEventListener("popstate", syncPage);
     window.addEventListener("hashchange", syncPage);
     return () => {
@@ -604,6 +750,9 @@ function App() {
           <button className="header-nav-button" type="button" onClick={() => navigateTo(page === "dashboard" ? "landing" : "dashboard")}>
             {page === "dashboard" ? "Introduction" : "Map Dashboard"}
           </button>
+          <button className="header-nav-button" type="button" onClick={() => navigateTo(page === "forecast" ? "landing" : "forecast")}>
+            {page === "forecast" ? "Introduction" : "Experimental Forecast"}
+          </button>
           {page === "dashboard" ? (
           <span className={`connection-pill connection-${backendState}`}>
             <i /> {backendState === "connected" ? "API connected" : backendState === "database-pending" ? "Database pending" : backendState === "checking" ? "Connecting" : "API unavailable"}
@@ -613,9 +762,11 @@ function App() {
         </div>
       </header>
 
-      <main className={`dashboard ${page === "dashboard" ? "dashboard-page" : "landing-page"}`}>
+      <main className={`dashboard ${page === "dashboard" ? "dashboard-page" : page === "forecast" ? "forecast-page" : "landing-page"}`}>
         {page === "landing" ? (
-          <LandingPage onOpenDashboard={() => navigateTo("dashboard")} />
+          <LandingPage onOpenDashboard={() => navigateTo("dashboard")} onOpenForecast={() => navigateTo("forecast")} />
+        ) : page === "forecast" ? (
+          <ExperimentalForecastPage />
         ) : (
           <>
         <section className="dashboard-context-header">

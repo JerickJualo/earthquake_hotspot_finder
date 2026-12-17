@@ -30,7 +30,8 @@ def main() -> None:
     )
     print({
         "status": "completed",
-        "selected_model": report["evaluation"]["selected_model_by_mae"],
+        "selected_model": report["evaluation"]["selected_model"],
+        "best_candidate": report["evaluation"]["best_candidate_by_mae"],
         "observed_months": report["observed_months"],
         "forecast_months": args.horizon_months,
         "output_dir": str(args.output_dir),
