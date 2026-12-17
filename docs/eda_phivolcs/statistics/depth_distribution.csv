@@ -1,0 +1,4 @@
+depth_bin,earthquake_count
+Shallow (<70 km),437
+Intermediate (70–<300 km),114
+Deep (≥300 km),6

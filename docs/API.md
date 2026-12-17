@@ -1,6 +1,6 @@
 # FastAPI API
 
-Phase 7 provides a database-backed API for the provisional USGS development data. The API is source-independent: records are returned using the canonical database fields, while the original source name, source event ID, and import ID remain available for provenance.
+Phase 7 provides a database-backed API for source-specific earthquake imports. The API is source-independent: records are returned using the canonical database fields, while the original source name, source event ID, derived-ID status, and import ID remain available for provenance. The frontend currently selects the PHIVOLCS import explicitly; the USGS development import remains separately queryable.
 
 ## Start the backend
 
@@ -40,7 +40,7 @@ Supported filters:
 Example:
 
 ```text
-GET /api/v1/earthquakes?start_date=2025-01-01&end_date=2025-12-31&min_magnitude=4&page_size=25
+GET /api/v1/earthquakes?import_id=phivolcs-2020-2026-m5plus-v1&start_date=2020-01-05&end_date=2026-09-01&min_magnitude=5&page_size=25
 ```
 
 The response contains `data`, `page`, `page_size`, `total`, and `total_pages`.
@@ -95,4 +95,4 @@ The API tests use an isolated in-memory SQLite database. They do not modify the 
 
 ## Dataset status
 
-The active USGS 2025 data remains provisional development data. When PHIVOLCS data becomes available, it must be independently inspected, mapped into the canonical schema, validated, and imported through the controlled replacement workflow described in [the dataset transition policy](DATASET_TRANSITION_POLICY.md). The API routes should continue to operate without source-specific assumptions.
+The active frontend dataset is the separately imported PHIVOLCS 2020–2026 M5+ catalogue, with observed coverage through September 1, 2026 UTC. The USGS 2025 import remains isolated and available for development comparison. Both imports use the same canonical API schema, and requests should include `import_id` when a specific source dataset is intended. The records are descriptive catalogue data, not live monitoring or earthquake predictions.

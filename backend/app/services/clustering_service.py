@@ -364,10 +364,12 @@ def write_clustering_findings(
 
     selected_k = metadata["selected_k"]
     fit = metadata["fit"]
+    source_label = metadata.get("dataset_label", "the cleaned earthquake dataset")
+    excluded_statuses = metadata.get("excluded_status_counts", {})
     lines = [
         "# Phase 5 Geographical Clustering Findings",
         "",
-        "This report describes K-Means groupings in the provisional USGS 2025 development dataset. A cluster is a spatial grouping produced by the algorithm; it is not a confirmed earthquake hotspot, hazard ranking, recurrence estimate, or prediction.",
+        f"This report describes K-Means groupings in {source_label}. A cluster is a spatial grouping produced by the algorithm; it is not a confirmed earthquake hotspot, hazard ranking, recurrence estimate, or prediction.",
         "",
         "## Configuration",
         "",
@@ -378,7 +380,7 @@ def write_clustering_findings(
         f"- Coordinate transformation: **{metadata['projected_crs_name']}**",
         f"- Included assignment statuses: `{', '.join(metadata['included_statuses'])}`",
         "",
-        "The 22 nearby-country candidates were excluded because their Phase 3 status was `outside_study_scope_candidate`. They remain in the cleaned dataset and clustered output with null cluster labels.",
+        f"Excluded assignment statuses remain in the cleaned and clustered output with null cluster labels: {excluded_statuses or 'none'}.",
         "",
         "## Candidate-K evaluation",
         "",
@@ -418,7 +420,7 @@ def write_clustering_findings(
             "- K-Means prefers roughly compact, distance-based groups and can be sensitive to the chosen K and study scope.",
             "- Offshore records labelled as Philippine events are included by default; this is a configurable development choice, not a final research decision.",
             "- Cluster labels are identifiers, not rankings. A larger cluster does not mean greater hazard.",
-            "- The results use one historical year of USGS data and must be rerun after PHIVOLCS data is inspected and imported.",
+            "- Results describe the supplied historical source coverage and must not be interpreted as current monitoring or earthquake prediction.",
             "",
             "## Figures",
             "",
@@ -471,9 +473,23 @@ def run_clustering(
     summary.to_csv(output_dir / "cluster_summaries.csv", index=False)
     figure_paths = create_cluster_visualizations(clustered, summary, output_dir / "figures")
 
+    source_names = ", ".join(
+        sorted(
+            str(value)
+            for value in frame.get("source_name", pd.Series(dtype="string"))
+            .dropna()
+            .unique()
+        )
+    )
+    dataset_label = source_names or "the cleaned earthquake dataset"
+    if "source_catalogue_threshold" in frame.columns and frame[
+        "source_catalogue_threshold"
+    ].notna().any():
+        dataset_label = f"{dataset_label} M5+ catalogue"
     metadata = {
         "input_dataset": input_path.name,
         "output_dataset": output_dataset_path.name,
+        "dataset_label": dataset_label,
         "coordinate_source_crs": GEOGRAPHIC_CRS,
         "projected_crs": LOCAL_METRIC_CRS.to_string(),
         "projected_crs_name": LOCAL_METRIC_CRS_NAME,

@@ -30,8 +30,9 @@ import {
 } from "./services/api";
 
 const DEFAULT_FILTERS = {
-  start_date: "2025-01-01",
-  end_date: "2025-12-31",
+  import_id: import.meta.env.VITE_DEFAULT_IMPORT_ID || "phivolcs-2020-2026-m5plus-v1",
+  start_date: "2020-01-05",
+  end_date: "2026-09-01",
   min_magnitude: "",
   max_magnitude: "",
   geographic_assignment_status: "",
@@ -500,13 +501,13 @@ function LandingPage({ onOpenDashboard }) {
         </div>
         <div className="landing-note">
           <span className="note-icon">i</span>
-          <div><strong>Provisional development view</strong><br />The current dashboard uses the USGS 2025 development dataset. It describes records and spatial groupings; it does not predict earthquakes or measure hazard.</div>
+          <div><strong>PHIVOLCS research-source view</strong><br />The current dashboard uses the PHIVOLCS M5+ catalogue. It describes historical records and spatial groupings; it does not predict earthquakes or measure hazard.</div>
         </div>
       </div>
 
       <div className="landing-highlights" aria-label="Dashboard capabilities">
         <article className="landing-highlight"><span className="highlight-number">01</span><h2>See the geography</h2><p>Keep the Philippines spatial view in focus while the supporting analyses open as side peeks.</p></article>
-        <article className="landing-highlight"><span className="highlight-number">02</span><h2>Trace the inputs</h2><p>Follow the imported USGS records, ADM2 province assignments, and source references used by the application.</p></article>
+        <article className="landing-highlight"><span className="highlight-number">02</span><h2>Trace the inputs</h2><p>Follow the imported PHIVOLCS records, ADM2 province assignments, and source references used by the application.</p></article>
         <article className="landing-highlight"><span className="highlight-number">03</span><h2>Explore carefully</h2><p>Apply shared date, magnitude, and geographic-scope filters before interpreting distributions or clusters.</p></article>
       </div>
 
@@ -608,7 +609,7 @@ function App() {
             <i /> {backendState === "connected" ? "API connected" : backendState === "database-pending" ? "Database pending" : backendState === "checking" ? "Connecting" : "API unavailable"}
           </span>
           ) : <span className="connection-pill connection-connected"><i /> Explore overview</span>}
-          <span className="dataset-pill">USGS · 2025 development dataset</span>
+          <span className="dataset-pill">PHIVOLCS · 2020–Sep 2026 M5+ catalogue</span>
         </div>
       </header>
 
@@ -629,7 +630,7 @@ function App() {
           </div>
           <div className="intro-note">
             <span className="note-icon">i</span>
-            <div><strong>Provisional view</strong><br />This dashboard describes the current development dataset. It does not predict earthquakes or measure hazard.</div>
+            <div><strong>Historical catalogue view</strong><br />This dashboard describes the supplied PHIVOLCS M5+ catalogue. It does not predict earthquakes or measure hazard.</div>
           </div>
         </section>
 
@@ -706,7 +707,7 @@ function App() {
 
         <section className="footer-grid">
           <article className="footer-card"><p className="section-kicker">Sources</p><h2>Trace the inputs</h2><p>Results are built from the imported canonical event records and ADM2 geographic assignments.</p><div className="source-links"><a href="https://earthquake.usgs.gov/earthquakes/search/" target="_blank" rel="noreferrer">USGS Earthquake Catalog ↗</a><a href="https://www.geoboundaries.org/" target="_blank" rel="noreferrer">geoBoundaries ↗</a><a href="https://www.phivolcs.dost.gov.ph/" target="_blank" rel="noreferrer">PHIVOLCS · preferred final source ↗</a></div></article>
-          <article className="footer-card disclaimer-card"><p className="section-kicker">Scientific disclaimer</p><h2>Use this as an exploratory lens.</h2><p>These records and clusters are descriptive. They do not establish earthquake prediction, recurrence probability, causation, or provincial hazard. The USGS 2025 results are provisional development results and must be rerun after final research data is inspected and imported.</p></article>
+          <article className="footer-card disclaimer-card"><p className="section-kicker">Scientific disclaimer</p><h2>Use this as an exploratory lens.</h2><p>These records and clusters are descriptive. They do not establish earthquake prediction, recurrence probability, causation, or provincial hazard. PHIVOLCS notes that catalogue parameters remain subject to recalculation, and the supplied file ends on September 1, 2026.</p></article>
         </section>
       </main>
       <footer className="site-footer"><span>Earthquake Hotspot Finder · Phase 8 dashboard</span><span>Historical dataset-relative view · UTC</span></footer>

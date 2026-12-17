@@ -2,19 +2,19 @@
 
 ## Purpose and scope
 
-Earthquake Hotspot Finder is a local analytical application for exploring earthquake records. It is not an earthquake prediction, recurrence, risk, or live-alert system. The current development view uses the downloaded USGS 2025 catalogue and geoBoundaries Philippines ADM2 polygons. Those results are provisional until the preferred PHIVOLCS catalogue is independently inspected and imported.
+Earthquake Hotspot Finder is a local analytical application for exploring earthquake records. It is not an earthquake prediction, recurrence, risk, or live-alert system. The active dashboard view uses the separately imported PHIVOLCS catalogue and geoBoundaries Philippines ADM2 polygons. The USGS 2025 dataset remains available as an isolated provisional development import.
 
 ## System flow
 
 ```text
-Raw USGS CSV + raw geoBoundaries ADM2 GeoJSON
+Raw USGS CSV / raw PHIVOLCS XLSX + raw geoBoundaries ADM2 GeoJSON
                  |
                  v
         Source-independent data pipeline
         load -> validate -> clean -> assign ADM2 status
                  |
                  v
-     Canonical cleaned/clustered development CSV
+     Canonical cleaned/clustered source-specific CSV
                  |
                  v
    Controlled SQLAlchemy/Alembic database import
@@ -59,19 +59,19 @@ All analytics routes use the same validated filter dependency. K-Means requests 
 - `frontend/src/App.test.jsx`: filter control interaction tests.
 - `frontend/src/services/api.test.js`: query serialization, endpoint request, and database-error tests.
 
-The React app uses one `appliedFilters` object for every dashboard request. Editing controls changes draft state; applying filters copies that state into `appliedFilters`; reset restores the dataset-relative 2025 default range. Empty optional values are omitted from query strings.
+The React app uses one `appliedFilters` object for every dashboard request. Editing controls changes draft state; applying filters copies that state into `appliedFilters`; reset restores the configured PHIVOLCS dataset-relative range. Empty optional values are omitted from query strings.
 
 Leaflet uses OpenStreetMap tiles for geographic context and plots only coordinates returned by FastAPI. The map is not a political boundary or hazard map. Recharts renders distributions returned by the backend, avoiding client-side recomputation from a paginated sample.
 
 ## Data and scientific safeguards
 
-- USGS 2025 statistics, rankings, and clusters are labelled provisional development results.
+- Source-specific statistics, rankings, and clusters retain their import/source label; USGS 2025 results are labelled provisional development results and PHIVOLCS results are labelled historical catalogue results.
 - The historical dataset is not presented as current real-world activity.
 - ADM2 assignment is point-in-polygon only; no nearest-province fallback is silently applied.
 - Offshore/unassigned and outside-scope candidates retain explicit statuses.
 - Cluster labels are identifiers, not hazard rankings. K-Means uses geographic coordinates, not a prediction model.
 - USGS and PHIVOLCS records are not automatically merged.
-- PHIVOLCS onboarding requires independent inspection, canonical mapping, validation, controlled import, and rerunning data-dependent analyses.
+- PHIVOLCS onboarding is implemented through independent inspection, canonical mapping, validation, controlled import, and rerun EDA/K-Means/API/frontend outputs.
 - The UI includes source references for USGS, geoBoundaries, and PHIVOLCS, and a scientific disclaimer.
 
 ## Local configuration and execution

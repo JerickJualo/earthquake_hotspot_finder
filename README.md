@@ -27,7 +27,9 @@ Phase 9 now connects the dashboard to FastAPI through one shared filter state, u
 
 Phase 10 finalizes the test and documentation workflow. Backend tests, frontend tests, production build, API integration checks, provisional-statistics verification, source attribution review, and scientific-disclaimer review are documented in [FINAL_VALIDATION.md](docs/FINAL_VALIDATION.md). The system architecture is documented in [ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-The current USGS 2025 data is provisional development data. The planned transition to the preferred PHIVOLCS research dataset is governed by [the dataset transition policy](docs/DATASET_TRANSITION_POLICY.md). The application must keep source provenance, canonical schema mapping, raw/processed/imported data separation, and controlled dataset replacement independent of any one provider.
+The PHIVOLCS onboarding pathway is now implemented. The PHIVOLCS workbook is loaded through a separate Excel adapter, validated, mapped to the canonical schema, assigned to ADM2 provinces, analyzed independently, clustered independently, and imported under `phivolcs-2020-2026-m5plus-v1`. The frontend defaults to that import through `frontend/.env.example`; the USGS import remains stored separately.
+
+The PHIVOLCS results are still descriptive historical catalogue results, not earthquake predictions or hazard conclusions. The supplied PHIVOLCS parameters may be recalculated and the file ends on September 1, 2026. The application keeps source provenance, canonical schema mapping, raw/processed/imported data separation, and controlled dataset replacement independent of any one provider.
 
 ## Technology foundation
 
@@ -58,7 +60,7 @@ The current USGS 2025 data is provisional development data. The planned transiti
    npm.cmd run dev
    ```
 
-   The frontend defaults to `http://localhost:8000` for FastAPI. Copy `frontend/.env.example` to `frontend/.env` and change `VITE_API_BASE_URL` only when using another backend URL.
+   The frontend defaults to `http://localhost:8000` for FastAPI and the PHIVOLCS import ID shown in `frontend/.env.example`. Copy `frontend/.env.example` to `frontend/.env` and change the API URL or controlled import ID only when intentionally switching datasets.
 
 6. Open the Vite URL shown in the terminal. The dashboard checks FastAPI health and database readiness, then loads the filtered analytical view.
 
@@ -98,6 +100,19 @@ cd backend
 ```
 
 The pipeline reads the active raw USGS and ADM2 files without modifying them and writes the cleaned development dataset and quality report under `backend/data/processed/`. See [the processing rules](docs/DATA_PROCESSING_RULES.md) for the decisions and replacement-data expectations.
+
+Run the PHIVOLCS pipeline:
+
+```powershell
+cd backend
+.\.venv\Scripts\python.exe -m app.data_pipeline.run_phivolcs_pipeline
+```
+
+Compare source coverage without merging records:
+
+```powershell
+.\.venv\Scripts\python.exe -m app.data_pipeline.compare_sources
+```
 
 Run Phase 4 EDA from the backend directory:
 

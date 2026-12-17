@@ -16,6 +16,7 @@ See [DATASET_TRANSITION_POLICY.md](docs/DATASET_TRANSITION_POLICY.md) for the co
 ## Current active datasets
 
 - USGS: `backend/data/raw/usgs/accurate_2025_usgs_dataset.csv`
+- PHIVOLCS: `backend/data/raw/phivolcs/Earthquake Catalogue of Philippines (2020-2026).xlsx`
 - Boundaries: `backend/data/boundaries/geoBoundaries-PHL-ADM2.geojson`
 - Current audit reports: `docs/DATA_INSPECTION_REPORT_CURRENT.md` and `docs/DATA_DICTIONARY_CURRENT.md`
 
@@ -60,6 +61,13 @@ See [DATASET_TRANSITION_POLICY.md](docs/DATASET_TRANSITION_POLICY.md) for the co
 - Added API endpoint tests using an isolated SQLite database; all 9 backend tests pass.
 - Built the responsive React dashboard with shared filters, summary cards, charts, coordinate map, cluster summaries, and provincial rankings.
 - Added source references, scientific disclaimer, provisional-data labeling, loading states, and database-unavailable error handling.
+- Added the PHIVOLCS workbook inspection report and data dictionary without modifying the original source file.
+- Implemented the PHIVOLCS Excel loader, validation, canonical mapping, deterministic derived IDs, separate magnitude fields, intensity preservation, and ADM2 assignment.
+- Generated `backend/data/processed/cleaned_phivolcs_2020_2026.csv` and `backend/data/processed/PHIVOLCS_DATA_QUALITY_REPORT.md`.
+- Generated independent PHIVOLCS EDA and K-Means outputs under `docs/eda_phivolcs/` and `docs/clustering_phivolcs/`.
+- Added a source-level USGS/PHIVOLCS coverage comparison without merging event records.
+- Applied the PHIVOLCS database migration and imported 557 PHIVOLCS events with 557 separate cluster assignments under `phivolcs-2020-2026-m5plus-v1`.
+- Updated the dashboard default import and source labels to the PHIVOLCS M5+ catalogue while retaining the USGS import separately.
 - Extended the summary API response to preserve chart-ready magnitude, depth, and province distributions.
 - Verified the frontend production build with Vite.
 - Added Leaflet and React-Leaflet for the geographic map with clustered event popups.

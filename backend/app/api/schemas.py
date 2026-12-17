@@ -22,11 +22,17 @@ class EarthquakeResponse(BaseModel):
     depth_km: float | None = None
     magnitude: float | None = None
     magnitude_type: str | None = None
+    magnitude_ml: float | None = None
+    magnitude_mb: float | None = None
+    magnitude_ms: float | None = None
+    magnitude_mw: float | None = None
+    intensity_reports: str | None = None
     location_description: str | None = None
     province_name: str | None = None
     province_id: str | None = None
     geographic_assignment_status: str | None = None
     record_validation_status: str | None = None
+    source_event_id_is_derived: bool | None = None
 
 
 class EarthquakePage(BaseModel):

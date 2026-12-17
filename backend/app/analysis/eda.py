@@ -266,6 +266,8 @@ def write_findings_document(
     statistics: dict[str, Any],
     output_path: Path,
     figure_paths: dict[str, Path],
+    *,
+    dataset_label: str | None = None,
 ) -> None:
     """Write a concise, reproducible interpretation of the EDA results."""
 
@@ -274,10 +276,14 @@ def write_findings_document(
     assignments = statistics["geographic_assignment_counts"]
     top_provinces = statistics["province_activity"][:5]
     top_month = max(statistics["monthly_activity"], key=lambda item: item["earthquake_count"])
+    source_names = sorted(
+        str(value) for value in frame.get("source_name", pd.Series(dtype="string")).dropna().unique()
+    )
+    label = dataset_label or ", ".join(source_names) or "earthquake dataset"
     lines = [
         "# Phase 4 Exploratory Data Analysis",
         "",
-        "This analysis uses the cleaned USGS 2025 development dataset. The results are provisional and descriptive; they are not earthquake predictions or final PHIVOLCS research conclusions.",
+        f"This analysis uses the cleaned {label}. The results are provisional and descriptive; they are not earthquake predictions, hazard estimates, or final research conclusions.",
         "",
         "## Dataset and scope",
         "",
@@ -309,7 +315,7 @@ def write_findings_document(
             "",
             "- Province counts describe only records whose coordinates intersected an ADM2 polygon. No nearest-province fallback was used.",
             "- Offshore records are retained and visibly separated; excluding or including them in later research statistics requires an explicit study rule.",
-            "- The dataset covers one historical year. Time-based observations should not be described as current activity.",
+            "- The observed date range is historical and source-relative. It must not be described as current live activity.",
             "- These descriptive results do not establish causation, recurrence probability, risk, or prediction.",
             "",
             "## Visualizations",
@@ -330,7 +336,21 @@ def run_eda(input_path: Path, output_dir: Path) -> dict[str, Any]:
     statistical_paths = export_statistical_results(frame, output_dir / "statistics")
     figure_paths = create_visualizations(frame, output_dir / "figures")
     findings_path = output_dir / "EDA_FINDINGS.md"
-    write_findings_document(frame, statistics, findings_path, figure_paths)
+    source_names = ", ".join(
+        sorted(str(value) for value in frame["source_name"].dropna().unique())
+    )
+    dataset_label = source_names or "the cleaned earthquake dataset"
+    if "source_catalogue_threshold" in frame.columns and frame[
+        "source_catalogue_threshold"
+    ].notna().any():
+        dataset_label = f"{dataset_label} M5+ catalogue"
+    write_findings_document(
+        frame,
+        statistics,
+        findings_path,
+        figure_paths,
+        dataset_label=dataset_label,
+    )
     return {
         "statistics": statistics,
         "statistical_paths": statistical_paths,

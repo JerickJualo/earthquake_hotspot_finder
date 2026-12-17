@@ -1,15 +1,15 @@
 # Phase 10 Final Validation
 
-**Validation date:** 2026-11-15  
-**Development dataset:** USGS 2025 cleaned dataset  
-**Status:** Application code validated; live PostgreSQL execution remains a local setup step
+**Validation date:** 2026-12-17
+**Active dashboard dataset:** PHIVOLCS 2020-2026 M5+ catalogue
+**Status:** PHIVOLCS onboarding, local PostgreSQL import, and application validation completed; USGS remains separately stored as the provisional development import
 
 ## Test matrix
 
 | Area | Command/check | Result |
 |---|---|---|
-| Backend unit/integration suite | `backend/.venv/Scripts/python.exe -m pytest backend/tests -q` | 9 passed |
-| Frontend tests | `cd frontend; npm.cmd test` | 5 passed in 2 files |
+| Backend unit/integration suite | `backend/.venv/Scripts/python.exe -m pytest backend/tests -q` | 10 passed |
+| Frontend tests | `cd frontend; npm.cmd test` | 6 passed in 2 files |
 | Frontend production build | `cd frontend; npm.cmd run build` | Passed |
 | Python compilation | `backend/.venv/Scripts/python.exe -m compileall -q backend/app` | Passed during Phase 7 validation |
 | OpenAPI generation | FastAPI `GET /openapi.json` smoke check | HTTP 200; 8 paths |
@@ -33,7 +33,13 @@ The values below were recalculated from `backend/data/processed/cleaned_usgs_202
 - Source network: **`us`** only
 - Unique source event IDs: **794**
 
-These are historical, provisional development statistics. They must be recalculated after PHIVOLCS is inspected and imported.
+These remain historical, provisional USGS development statistics.
+
+## Verified PHIVOLCS onboarding results
+
+The PHIVOLCS adapter produced 557 retained records covering 2020-01-05 through 2026-09-01 UTC. ADM2 assignment produced 57 province-assigned records and 500 offshore/unassigned records. The selected canonical magnitude uses `Mw`, then `Ms`, then `Mb`, then `Ml`, while preserving every source scale and the intensity-report text. One below-stated-threshold record was retained and flagged for review.
+
+The PHIVOLCS database import completed under `phivolcs-2020-2026-m5plus-v1` with 557 events and 557 cluster assignments. The USGS import remains separate with 794 events and 772 cluster assignments.
 
 ## Attribution and disclaimer review
 
@@ -43,15 +49,16 @@ These are historical, provisional development statistics. They must be recalcula
 - The UI states that the results do not predict earthquakes or measure hazard.
 - The UI states that clusters are descriptive groupings, not rankings or final hazard conclusions.
 - The dataset transition policy states that PHIVOLCS must be independently inspected and that USGS/PHIVOLCS records must not be automatically merged.
+- The dashboard default import is PHIVOLCS and requests carry its import ID so USGS and PHIVOLCS records are not mixed in analytical views.
 
 ## Known release limitations
 
-1. PostgreSQL credentials were not guessed or stored. Configure `.env`, run the migration, import the processed dataset, and call `/api/v1/system/ready` before claiming live database readiness.
+1. PostgreSQL credentials were not guessed or stored. The configured local database was migrated, imported, and verified through `/api/v1/system/ready`.
 2. The dashboard uses historical dataset-relative filters. It must not be described as current monitoring.
 3. The map uses OpenStreetMap tiles for context and API-returned points; it is not a legal boundary or hazard map.
 4. The USGS catalogue's original query parameters are not present in the downloaded CSV, so the observed magnitude/date coverage is documented as observed file coverage.
-5. A final PHIVOLCS catalogue has not yet been imported; all current findings remain provisional.
+5. The supplied PHIVOLCS catalogue is still subject to the source provider's recalculation note and is not a complete 2026 calendar-year catalogue.
 
 ## Release decision
 
-The project is locally runnable and documented for development. The software workflow is ready for final-data replacement, but the research dataset and live PostgreSQL deployment are not yet finalised.
+The project is locally runnable and documented. The PHIVOLCS source is imported as the active dashboard dataset, while all findings remain descriptive and provisional pending any future source revision or broader catalogue release.

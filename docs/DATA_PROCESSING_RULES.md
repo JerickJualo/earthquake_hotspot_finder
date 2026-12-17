@@ -1,16 +1,18 @@
 # Phase 3 Data Processing Rules
 
-## Active development source
+## Source imports
 
-The active development import is `accurate_2025_usgs_dataset.csv`, identified by import reference `usgs-2025-development-v1`. The original CSV is read-only input and is never overwritten.
+- USGS development source: `accurate_2025_usgs_dataset.csv`, import reference `usgs-2025-development-v1`.
+- PHIVOLCS research source: `Earthquake Catalogue of Philippines (2020-2026).xlsx`, import reference `phivolcs-2020-2026-m5plus-v1`.
+- Original source files are read-only inputs and are never overwritten.
 
 ## Canonical schema
 
-Source-specific fields are mapped into canonical fields in `backend/app/data_pipeline/schema.py`. Original USGS values are retained in the cleaned output as `source__<original_column>` fields for provenance. Namespacing avoids ambiguous duplicate column labels when an original column name is also a canonical field name. Future PHIVOLCS data must use a separate adapter and the same canonical fields.
+Source-specific fields are mapped into canonical fields in `backend/app/data_pipeline/schema.py`. Original values are retained in the cleaned output as `source__<original_column>` fields for provenance. PHIVOLCS magnitude fields (`Ml`, `Mb`, `Ms`, `Mw`) and intensity reports also have separate canonical fields. The PHIVOLCS adapter uses `Mw`, then `Ms`, then `Mb`, then `Ml` for the selected canonical magnitude while preserving every source scale.
 
 ## Validation
 
-The pipeline checks required columns, missing values, timestamp parsing, numeric conversion, finite values, coordinate ranges, negative depths, duplicate complete rows, and duplicate source event IDs.
+The pipelines check required columns, missing values, timestamp parsing, numeric conversion, finite values, coordinate ranges, depth rules, duplicate rows, and source identifiers. PHIVOLCS has no native event ID in the supplied workbook, so it receives a deterministic derived ID with an explicit provenance flag.
 
 Invalid required fields are flagged. The pipeline does not silently replace missing values with zero.
 
@@ -28,5 +30,7 @@ Invalid required fields are flagged. The pipeline does not silently replace miss
 - Raw inputs: `backend/data/raw/` and `backend/data/boundaries/`
 - Processed development output: `backend/data/processed/cleaned_usgs_2025.csv`
 - Data-quality report: `backend/data/processed/DATA_QUALITY_REPORT.md`
+- Processed PHIVOLCS output: `backend/data/processed/cleaned_phivolcs_2020_2026.csv`
+- PHIVOLCS data-quality report: `backend/data/processed/PHIVOLCS_DATA_QUALITY_REPORT.md`
 
 The processed output is a development artifact. It is not a final research dataset and must be regenerated when the source dataset, boundary dataset, or processing rules change.

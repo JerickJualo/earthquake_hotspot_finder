@@ -1,0 +1,536 @@
+{
+  "record_count": 557,
+  "date_min_utc": "2020-01-05T18:58:50+00:00",
+  "date_max_utc": "2026-09-01T13:22:28+00:00",
+  "numeric_summary": {
+    "magnitude": {
+      "count": 557,
+      "min": 4.8,
+      "q1": 5.1,
+      "median": 5.3,
+      "mean": 5.40556552962298,
+      "q3": 5.6,
+      "max": 7.8,
+      "std": 0.45690691962165036
+    },
+    "depth_km": {
+      "count": 557,
+      "min": 1.0,
+      "q1": 10.0,
+      "median": 22.0,
+      "mean": 46.29802513464991,
+      "q3": 60.0,
+      "max": 686.0,
+      "std": 70.52766853134302
+    },
+    "latitude": {
+      "count": 557,
+      "min": 2.09,
+      "q1": 5.58,
+      "median": 8.4,
+      "mean": 9.250610412926392,
+      "q3": 12.28,
+      "max": 21.85,
+      "std": 4.941547465454988
+    },
+    "longitude": {
+      "count": 557,
+      "min": 118.41,
+      "q1": 123.67,
+      "median": 126.12,
+      "mean": 124.98290843806103,
+      "q3": 126.91,
+      "max": 129.77,
+      "std": 2.557957427720991
+    }
+  },
+  "magnitude_type_counts": {
+    "Mw": 478,
+    "Ms": 79
+  },
+  "geographic_assignment_counts": {
+    "offshore_or_unassigned": 500,
+    "assigned": 57
+  },
+  "assigned_province_count": 24,
+  "province_activity": [
+    {
+      "province_name": "Davao del Sur",
+      "earthquake_count": 6
+    },
+    {
+      "province_name": "Compostela Valley",
+      "earthquake_count": 5
+    },
+    {
+      "province_name": "Davao Oriental",
+      "earthquake_count": 4
+    },
+    {
+      "province_name": "Abra",
+      "earthquake_count": 4
+    },
+    {
+      "province_name": "Agusan del Sur",
+      "earthquake_count": 4
+    },
+    {
+      "province_name": "Samar",
+      "earthquake_count": 3
+    },
+    {
+      "province_name": "Occidental Mindoro",
+      "earthquake_count": 3
+    },
+    {
+      "province_name": "Maguindanao",
+      "earthquake_count": 3
+    },
+    {
+      "province_name": "Bukidnon",
+      "earthquake_count": 3
+    },
+    {
+      "province_name": "Leyte",
+      "earthquake_count": 2
+    },
+    {
+      "province_name": "Eastern Samar",
+      "earthquake_count": 2
+    },
+    {
+      "province_name": "Ilocos Sur",
+      "earthquake_count": 2
+    },
+    {
+      "province_name": "Tarlac",
+      "earthquake_count": 2
+    },
+    {
+      "province_name": "Ilocos Norte",
+      "earthquake_count": 2
+    },
+    {
+      "province_name": "Agusan del Norte",
+      "earthquake_count": 2
+    },
+    {
+      "province_name": "Cebu",
+      "earthquake_count": 2
+    },
+    {
+      "province_name": "Aurora",
+      "earthquake_count": 1
+    },
+    {
+      "province_name": "Surigao del Sur",
+      "earthquake_count": 1
+    },
+    {
+      "province_name": "Oriental Mindoro",
+      "earthquake_count": 1
+    },
+    {
+      "province_name": "South Cotabato",
+      "earthquake_count": 1
+    },
+    {
+      "province_name": "Northern Samar",
+      "earthquake_count": 1
+    },
+    {
+      "province_name": "Dinagat Islands",
+      "earthquake_count": 1
+    },
+    {
+      "province_name": "Zambales",
+      "earthquake_count": 1
+    },
+    {
+      "province_name": "Negros Occidental",
+      "earthquake_count": 1
+    }
+  ],
+  "monthly_activity": [
+    {
+      "month": "2020-01",
+      "earthquake_count": 3
+    },
+    {
+      "month": "2020-02",
+      "earthquake_count": 3
+    },
+    {
+      "month": "2020-03",
+      "earthquake_count": 5
+    },
+    {
+      "month": "2020-04",
+      "earthquake_count": 7
+    },
+    {
+      "month": "2020-05",
+      "earthquake_count": 5
+    },
+    {
+      "month": "2020-06",
+      "earthquake_count": 4
+    },
+    {
+      "month": "2020-07",
+      "earthquake_count": 3
+    },
+    {
+      "month": "2020-08",
+      "earthquake_count": 6
+    },
+    {
+      "month": "2020-09",
+      "earthquake_count": 8
+    },
+    {
+      "month": "2020-10",
+      "earthquake_count": 4
+    },
+    {
+      "month": "2020-11",
+      "earthquake_count": 4
+    },
+    {
+      "month": "2020-12",
+      "earthquake_count": 6
+    },
+    {
+      "month": "2021-01",
+      "earthquake_count": 4
+    },
+    {
+      "month": "2021-02",
+      "earthquake_count": 8
+    },
+    {
+      "month": "2021-03",
+      "earthquake_count": 3
+    },
+    {
+      "month": "2021-04",
+      "earthquake_count": 6
+    },
+    {
+      "month": "2021-05",
+      "earthquake_count": 7
+    },
+    {
+      "month": "2021-06",
+      "earthquake_count": 7
+    },
+    {
+      "month": "2021-07",
+      "earthquake_count": 7
+    },
+    {
+      "month": "2021-08",
+      "earthquake_count": 11
+    },
+    {
+      "month": "2021-09",
+      "earthquake_count": 2
+    },
+    {
+      "month": "2021-10",
+      "earthquake_count": 3
+    },
+    {
+      "month": "2021-11",
+      "earthquake_count": 4
+    },
+    {
+      "month": "2021-12",
+      "earthquake_count": 8
+    },
+    {
+      "month": "2022-01",
+      "earthquake_count": 6
+    },
+    {
+      "month": "2022-02",
+      "earthquake_count": 7
+    },
+    {
+      "month": "2022-03",
+      "earthquake_count": 10
+    },
+    {
+      "month": "2022-04",
+      "earthquake_count": 17
+    },
+    {
+      "month": "2022-05",
+      "earthquake_count": 8
+    },
+    {
+      "month": "2022-06",
+      "earthquake_count": 5
+    },
+    {
+      "month": "2022-07",
+      "earthquake_count": 4
+    },
+    {
+      "month": "2022-08",
+      "earthquake_count": 9
+    },
+    {
+      "month": "2022-09",
+      "earthquake_count": 4
+    },
+    {
+      "month": "2022-10",
+      "earthquake_count": 7
+    },
+    {
+      "month": "2022-11",
+      "earthquake_count": 7
+    },
+    {
+      "month": "2022-12",
+      "earthquake_count": 8
+    },
+    {
+      "month": "2023-01",
+      "earthquake_count": 12
+    },
+    {
+      "month": "2023-02",
+      "earthquake_count": 8
+    },
+    {
+      "month": "2023-03",
+      "earthquake_count": 8
+    },
+    {
+      "month": "2023-04",
+      "earthquake_count": 8
+    },
+    {
+      "month": "2023-05",
+      "earthquake_count": 7
+    },
+    {
+      "month": "2023-06",
+      "earthquake_count": 4
+    },
+    {
+      "month": "2023-07",
+      "earthquake_count": 3
+    },
+    {
+      "month": "2023-08",
+      "earthquake_count": 8
+    },
+    {
+      "month": "2023-09",
+      "earthquake_count": 4
+    },
+    {
+      "month": "2023-10",
+      "earthquake_count": 4
+    },
+    {
+      "month": "2023-11",
+      "earthquake_count": 5
+    },
+    {
+      "month": "2023-12",
+      "earthquake_count": 46
+    },
+    {
+      "month": "2024-01",
+      "earthquake_count": 5
+    },
+    {
+      "month": "2024-02",
+      "earthquake_count": 12
+    },
+    {
+      "month": "2024-03",
+      "earthquake_count": 5
+    },
+    {
+      "month": "2024-04",
+      "earthquake_count": 8
+    },
+    {
+      "month": "2024-05",
+      "earthquake_count": 4
+    },
+    {
+      "month": "2024-06",
+      "earthquake_count": 6
+    },
+    {
+      "month": "2024-07",
+      "earthquake_count": 3
+    },
+    {
+      "month": "2024-08",
+      "earthquake_count": 8
+    },
+    {
+      "month": "2024-09",
+      "earthquake_count": 7
+    },
+    {
+      "month": "2024-10",
+      "earthquake_count": 1
+    },
+    {
+      "month": "2024-11",
+      "earthquake_count": 3
+    },
+    {
+      "month": "2024-12",
+      "earthquake_count": 7
+    },
+    {
+      "month": "2025-01",
+      "earthquake_count": 6
+    },
+    {
+      "month": "2025-02",
+      "earthquake_count": 5
+    },
+    {
+      "month": "2025-03",
+      "earthquake_count": 3
+    },
+    {
+      "month": "2025-04",
+      "earthquake_count": 9
+    },
+    {
+      "month": "2025-05",
+      "earthquake_count": 3
+    },
+    {
+      "month": "2025-06",
+      "earthquake_count": 7
+    },
+    {
+      "month": "2025-07",
+      "earthquake_count": 5
+    },
+    {
+      "month": "2025-08",
+      "earthquake_count": 2
+    },
+    {
+      "month": "2025-09",
+      "earthquake_count": 5
+    },
+    {
+      "month": "2025-10",
+      "earthquake_count": 20
+    },
+    {
+      "month": "2025-11",
+      "earthquake_count": 5
+    },
+    {
+      "month": "2025-12",
+      "earthquake_count": 3
+    },
+    {
+      "month": "2026-01",
+      "earthquake_count": 15
+    },
+    {
+      "month": "2026-02",
+      "earthquake_count": 5
+    },
+    {
+      "month": "2026-03",
+      "earthquake_count": 1
+    },
+    {
+      "month": "2026-04",
+      "earthquake_count": 2
+    },
+    {
+      "month": "2026-05",
+      "earthquake_count": 7
+    },
+    {
+      "month": "2026-06",
+      "earthquake_count": 24
+    },
+    {
+      "month": "2026-07",
+      "earthquake_count": 13
+    },
+    {
+      "month": "2026-08",
+      "earthquake_count": 10
+    },
+    {
+      "month": "2026-09",
+      "earthquake_count": 1
+    },
+    {
+      "month": "2026-10",
+      "earthquake_count": 0
+    },
+    {
+      "month": "2026-11",
+      "earthquake_count": 0
+    },
+    {
+      "month": "2026-12",
+      "earthquake_count": 0
+    }
+  ],
+  "magnitude_distribution": [
+    {
+      "magnitude_bin": "<4.5",
+      "earthquake_count": 0
+    },
+    {
+      "magnitude_bin": "4.5–<5.0",
+      "earthquake_count": 1
+    },
+    {
+      "magnitude_bin": "5.0–<5.5",
+      "earthquake_count": 378
+    },
+    {
+      "magnitude_bin": "5.5–<6.0",
+      "earthquake_count": 108
+    },
+    {
+      "magnitude_bin": "6.0–<6.5",
+      "earthquake_count": 50
+    },
+    {
+      "magnitude_bin": "6.5–<7.0",
+      "earthquake_count": 12
+    },
+    {
+      "magnitude_bin": "≥7.0",
+      "earthquake_count": 8
+    }
+  ],
+  "depth_distribution": [
+    {
+      "depth_bin": "Shallow (<70 km)",
+      "earthquake_count": 437
+    },
+    {
+      "depth_bin": "Intermediate (70–<300 km)",
+      "earthquake_count": 114
+    },
+    {
+      "depth_bin": "Deep (≥300 km)",
+      "earthquake_count": 6
+    }
+  ]
+}

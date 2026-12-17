@@ -1,0 +1,42 @@
+{
+  "input_dataset": "cleaned_phivolcs_2020_2026.csv",
+  "output_dataset": "clustered_phivolcs_2020_2026.csv",
+  "dataset_label": "PHIVOLCS M5+ catalogue",
+  "coordinate_source_crs": "EPSG:4326",
+  "projected_crs": "+proj=aeqd +lat_0=12.8797 +lon_0=121.7740 +datum=WGS84 +units=m +no_defs +type=crs",
+  "projected_crs_name": "WGS84 local azimuthal equidistant projection centered on the Philippines",
+  "included_statuses": [
+    "assigned",
+    "offshore_or_unassigned"
+  ],
+  "excluded_status_counts": {},
+  "eligible_record_count": 557,
+  "selected_k": 2,
+  "candidate_k_range": [
+    2,
+    8
+  ],
+  "fit": {
+    "n_clusters": 2,
+    "random_state": 42,
+    "n_init": 20,
+    "inertia_m2": 57311098584727.82,
+    "silhouette_score": 0.6564874627018539,
+    "cluster_centroids": [
+      {
+        "cluster_label": 0,
+        "centroid_longitude": 121.27574361389505,
+        "centroid_latitude": 16.29023304205364,
+        "centroid_x_m": -53284.12222997274,
+        "centroid_y_m": 377414.58283878793
+      },
+      {
+        "cluster_label": 1,
+        "centroid_longitude": 126.29972578513251,
+        "centroid_latitude": 6.75396138200815,
+        "centroid_x_m": 501261.380597212,
+        "centroid_y_m": -673826.5906571129
+      }
+    ]
+  }
+}

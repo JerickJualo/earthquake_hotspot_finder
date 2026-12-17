@@ -39,7 +39,7 @@ From `backend/`:
 .\.venv\Scripts\python.exe -m alembic upgrade head
 ```
 
-The migration is `backend/alembic/versions/0001_initial_schema.py`. Offline SQL can be inspected safely with:
+The migrations are `backend/alembic/versions/0001_initial_schema.py` and `0002_phivolcs_magnitude_fields.py`. The second migration adds separate PHIVOLCS magnitude-scale, intensity-report, and derived-ID provenance fields. Offline SQL can be inspected safely with:
 
 ```powershell
 .\.venv\Scripts\python.exe -m alembic upgrade head --sql
@@ -68,6 +68,19 @@ For an intentional controlled replacement:
 ```powershell
 .\.venv\Scripts\python.exe -m app.database.import_processed --replace-existing
 ```
+
+The PHIVOLCS import is kept separate from USGS:
+
+```powershell
+.\.venv\Scripts\python.exe -m app.database.import_processed `
+  --input data\processed\clustered_phivolcs_2020_2026.csv `
+  --import-id phivolcs-2020-2026-m5plus-v1 `
+  --source-name PHIVOLCS `
+  --dataset-version 2020-2026-m5plus `
+  --cluster-metadata ..\docs\clustering_phivolcs\cluster_metadata.json
+```
+
+The dashboard scopes requests to one import ID through `VITE_DEFAULT_IMPORT_ID`; this prevents PHIVOLCS and USGS records from being mixed accidentally in summary or clustering queries.
 
 ## Verify stored data
 

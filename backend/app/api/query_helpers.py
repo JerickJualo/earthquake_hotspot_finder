@@ -47,9 +47,15 @@ def events_to_frame(events: list[EarthquakeEvent]) -> pd.DataFrame:
             "depth_km": event.depth_km,
             "magnitude": event.magnitude,
             "magnitude_type": event.magnitude_type,
+            "magnitude_ml": event.magnitude_ml,
+            "magnitude_mb": event.magnitude_mb,
+            "magnitude_ms": event.magnitude_ms,
+            "magnitude_mw": event.magnitude_mw,
+            "intensity_reports": event.intensity_reports,
             "province_name": event.province_name,
             "province_id": event.province_id,
             "geographic_assignment_status": event.geographic_assignment_status,
+            "source_event_id_is_derived": event.source_event_id_is_derived,
         }
         for event in events
     ]
