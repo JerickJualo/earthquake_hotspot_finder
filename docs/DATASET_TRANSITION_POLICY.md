@@ -5,7 +5,7 @@
 
 ## Purpose
 
-The project will use the downloaded USGS 2025 earthquake dataset for development while the requested official PHIVOLCS earthquake catalogue is pending. PHIVOLCS is the preferred final research dataset, subject to independent inspection and verification when it becomes available.
+The project initially used the downloaded USGS 2025 earthquake dataset for development. The supplied PHIVOLCS catalogue has now been independently inspected, validated, processed, and imported as the active research-source dashboard dataset. USGS remains available as a separate provisional development/comparison import.
 
 ## Development and research-data rules
 
@@ -22,7 +22,7 @@ The project will use the downloaded USGS 2025 earthquake dataset for development
 
 ## PHIVOLCS onboarding procedure
 
-When PHIVOLCS data becomes available:
+For the current supplied PHIVOLCS dataset, the onboarding procedure was completed as follows. The same procedure applies to any future PHIVOLCS revision:
 
 1. Store the original PHIVOLCS file separately from USGS files.
 2. Inspect its actual format, fields, coverage, missing values, identifiers, and quality independently.
@@ -44,6 +44,8 @@ Dataset replacement must be an explicit, repeatable operation:
 6. Replace or isolate the development database records safely; do not mix incompatible source records by accident.
 7. Rerun all data-dependent statistics, rankings, clustering, charts, API checks, and relevant tests.
 8. Update the data dictionary, inspection report, project status, and research-result labels.
+
+The current PHIVOLCS import is `phivolcs-2020-2026-m5plus-v1`. It is the dashboard default, but it is not automatically merged with `usgs-2025-development-v1`. A future replacement or reconciliation requires explicit review and a new import/version identifier.
 
 ## Date-filter policy
 

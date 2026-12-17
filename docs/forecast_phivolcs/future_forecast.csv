@@ -1,0 +1,7 @@
+month,forecast_count,model
+2026-10,8.178116958250856,poisson_regression
+2026-11,8.634453202401236,poisson_regression
+2026-12,9.020174754757525,poisson_regression
+2027-01,9.22681653609808,poisson_regression
+2027-02,9.197160846976008,poisson_regression
+2027-03,8.952394275988995,poisson_regression

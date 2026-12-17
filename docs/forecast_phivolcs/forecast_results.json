@@ -1,0 +1,77 @@
+{
+  "task": "Forecast monthly PHIVOLCS M5+ catalogue record counts",
+  "source_name": "PHIVOLCS",
+  "input_dataset": "cleaned_phivolcs_2020_2026.csv",
+  "observed_months": 81,
+  "observed_start_month": "2020-01",
+  "observed_end_month": "2026-09",
+  "input_records": 557,
+  "analyzed_m5_plus_records": 556,
+  "below_stated_m5_records_excluded_from_target": 1,
+  "configuration": {
+    "horizon_months": 6,
+    "target_minimum_magnitude": 5.0,
+    "minimum_training_months": 24,
+    "seasonal_period_months": 12,
+    "poisson_alpha": 1.0
+  },
+  "evaluation": {
+    "evaluation_period": {
+      "first_test_month": "2022-01",
+      "last_test_month": "2026-09",
+      "one_step_origins": 57,
+      "minimum_training_months": 24
+    },
+    "metrics": {
+      "seasonal_naive": {
+        "mae": 4.842105263157895,
+        "rmse": 8.918736437922291,
+        "mean_poisson_deviance": 6.771607643331969
+      },
+      "poisson_regression": {
+        "mae": 4.671105300098351,
+        "rmse": 7.2750193628573125,
+        "mean_poisson_deviance": 4.899014190552943
+      }
+    },
+    "selected_model_by_mae": "poisson_regression"
+  },
+  "forecast": [
+    {
+      "month": "2026-10",
+      "forecast_count": 8.178116958250856,
+      "model": "poisson_regression"
+    },
+    {
+      "month": "2026-11",
+      "forecast_count": 8.634453202401236,
+      "model": "poisson_regression"
+    },
+    {
+      "month": "2026-12",
+      "forecast_count": 9.020174754757525,
+      "model": "poisson_regression"
+    },
+    {
+      "month": "2027-01",
+      "forecast_count": 9.22681653609808,
+      "model": "poisson_regression"
+    },
+    {
+      "month": "2027-02",
+      "forecast_count": 9.197160846976008,
+      "model": "poisson_regression"
+    },
+    {
+      "month": "2027-03",
+      "forecast_count": 8.952394275988995,
+      "model": "poisson_regression"
+    }
+  ],
+  "interpretation": [
+    "This is an experimental forecast of catalogue counts, not a prediction of earthquake occurrence.",
+    "It does not predict location, time, magnitude, damage, hazard, or warnings.",
+    "The forecast is dataset-relative because the supplied PHIVOLCS catalogue ends in September 2026.",
+    "Province-level forecasting was not attempted because the assigned sample is too small and sparse for a defensible claim."
+  ]
+}

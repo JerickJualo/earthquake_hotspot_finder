@@ -4,10 +4,12 @@ A web-based geospatial analytics system for exploring Philippine earthquake reco
 
 ## Current status
 
-Phase 1 dataset auditing is complete. The active datasets are documented in:
+Phase 1 dataset auditing is complete. The original source inspections are documented in:
 
 - `docs/DATA_INSPECTION_REPORT_CURRENT.md`
 - `docs/DATA_DICTIONARY_CURRENT.md`
+
+The active PHIVOLCS source inspection and dashboard validation are documented in `docs/PHIVOLCS_DATA_INSPECTION_REPORT.md`, `docs/PHIVOLCS_DATA_DICTIONARY.md`, and `docs/PHIVOLCS_DASHBOARD_VALIDATION.md`.
 
 Phase 2 now provides a minimal backend, frontend, local environment configuration, and development verification commands.
 
@@ -30,6 +32,8 @@ Phase 10 finalizes the test and documentation workflow. Backend tests, frontend 
 The PHIVOLCS onboarding pathway is now implemented. The PHIVOLCS workbook is loaded through a separate Excel adapter, validated, mapped to the canonical schema, assigned to ADM2 provinces, analyzed independently, clustered independently, and imported under `phivolcs-2020-2026-m5plus-v1`. The frontend defaults to that import through `frontend/.env.example`; the USGS import remains stored separately.
 
 The PHIVOLCS results are still descriptive historical catalogue results, not earthquake predictions or hazard conclusions. The supplied PHIVOLCS parameters may be recalculated and the file ends on September 1, 2026. The application keeps source provenance, canonical schema mapping, raw/processed/imported data separation, and controlled dataset replacement independent of any one provider.
+
+The experimental forecasting task is now defined separately from K-Means: forecast strict PHIVOLCS M5+ catalogue record counts by month using a seasonal-naive baseline and Poisson regression. These are dataset-relative count forecasts, not earthquake predictions or warnings. See [FORECASTING_METHODS.md](docs/FORECASTING_METHODS.md) and [forecast findings](docs/forecast_phivolcs/FORECASTING_FINDINGS.md).
 
 ## Technology foundation
 
@@ -99,7 +103,7 @@ cd backend
 .\\.venv\\Scripts\\python.exe -m app.data_pipeline.run_pipeline
 ```
 
-The pipeline reads the active raw USGS and ADM2 files without modifying them and writes the cleaned development dataset and quality report under `backend/data/processed/`. See [the processing rules](docs/DATA_PROCESSING_RULES.md) for the decisions and replacement-data expectations.
+The pipelines read the raw source and ADM2 files without modifying them and write source-specific cleaned datasets and quality reports under `backend/data/processed/`. See [the processing rules](docs/DATA_PROCESSING_RULES.md) for the decisions and replacement-data expectations.
 
 Run the PHIVOLCS pipeline:
 

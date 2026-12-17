@@ -1,0 +1,55 @@
+import pandas as pd
+import pytest
+
+from app.services.forecasting_service import (
+    ForecastConfig,
+    evaluate_models,
+    forecast_future,
+    load_monthly_counts,
+)
+
+
+def _monthly_frame(months=36):
+    dates = pd.date_range("2020-01-01", periods=months, freq="MS", tz="UTC")
+    return pd.DataFrame(
+        {
+            "month": dates,
+            "earthquake_count": [5 + (index % 12) for index in range(months)],
+        }
+    )
+
+
+def test_forecast_evaluation_is_time_ordered_and_returns_both_models():
+    result = evaluate_models(
+        _monthly_frame(), ForecastConfig(minimum_training_months=24)
+    )
+    assert result["evaluation_period"]["first_test_month"] == "2022-01"
+    assert result["evaluation_period"]["one_step_origins"] == 12
+    assert set(result["metrics"]) == {"seasonal_naive", "poisson_regression"}
+    assert result["selected_model_by_mae"] in result["metrics"]
+
+
+def test_forecast_future_returns_dataset_relative_months():
+    result = forecast_future(
+        _monthly_frame(), ForecastConfig(horizon_months=3), "seasonal_naive"
+    )
+    assert result["month"].tolist() == ["2023-01", "2023-02", "2023-03"]
+    assert (result["forecast_count"] >= 0).all()
+
+
+def test_load_monthly_counts_fills_missing_months(tmp_path):
+    input_path = tmp_path / "cleaned.csv"
+    pd.DataFrame(
+        {
+            "occurred_at": ["2020-01-02T00:00:00Z", "2020-03-02T00:00:00Z"],
+            "magnitude": [5.1, 5.2],
+        }
+    ).to_csv(input_path, index=False)
+    result = load_monthly_counts(input_path)
+    assert result["month"].dt.strftime("%Y-%m").tolist() == ["2020-01", "2020-02", "2020-03"]
+    assert result["earthquake_count"].tolist() == [1, 0, 1]
+
+
+def test_evaluation_rejects_short_series():
+    with pytest.raises(ValueError, match="monthly observations"):
+        evaluate_models(_monthly_frame(12), ForecastConfig(minimum_training_months=24))

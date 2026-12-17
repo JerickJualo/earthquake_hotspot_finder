@@ -36,6 +36,7 @@ The original downloaded files are read-only inputs. Raw, processed, and imported
 - `backend/app/data_pipeline/`: source loading, validation, canonical mapping, cleaning, and ADM2 point-in-polygon assignment.
 - `backend/app/analysis/`: reusable descriptive statistics and EDA output generation.
 - `backend/app/services/clustering_service.py`: projected-coordinate preparation, K-Means, evaluation, and summaries.
+- `backend/app/services/forecasting_service.py`: separate experimental monthly catalogue-count forecasting, baseline comparison, and time-ordered evaluation.
 - `backend/app/database/`: SQLAlchemy models, database connection, Alembic migration, controlled import, and verification commands.
 - `backend/app/api/`: shared filter parsing, response schemas, query helpers, earthquake routes, analytics routes, and readiness route.
 - `backend/tests/`: pipeline, clustering, database, and FastAPI route tests. API tests use isolated SQLite and do not touch production PostgreSQL.
@@ -70,6 +71,7 @@ Leaflet uses OpenStreetMap tiles for geographic context and plots only coordinat
 - ADM2 assignment is point-in-polygon only; no nearest-province fallback is silently applied.
 - Offshore/unassigned and outside-scope candidates retain explicit statuses.
 - Cluster labels are identifiers, not hazard rankings. K-Means uses geographic coordinates, not a prediction model.
+- The forecasting service models monthly catalogue counts only; it is not an earthquake-occurrence, hazard, or warning model.
 - USGS and PHIVOLCS records are not automatically merged.
 - PHIVOLCS onboarding is implemented through independent inspection, canonical mapping, validation, controlled import, and rerun EDA/K-Means/API/frontend outputs.
 - The UI includes source references for USGS, geoBoundaries, and PHIVOLCS, and a scientific disclaimer.

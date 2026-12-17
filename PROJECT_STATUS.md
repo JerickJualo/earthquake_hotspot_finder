@@ -1,13 +1,13 @@
 # Project Status
 
-**Last updated:** 2026-11-15  
-**Current phase:** Phase 10 — Final Testing and Documentation complete; PostgreSQL connection pending
+**Last updated:** 2026-12-17
+**Current phase:** Phase 10 - Final Testing and Documentation complete; PHIVOLCS dashboard validation complete
 **Frontend development:** Introduction landing page, Map Dashboard, and production build verified
-**Database status:** Local PostgreSQL migration, import, and verification completed successfully
+**Database status:** Local PostgreSQL migration, separate USGS/PHIVOLCS imports, and verification completed successfully
 
 ## Authoritative dataset policy
 
-The USGS 2025 dataset is the provisional development dataset. Development should continue using it while the PHIVOLCS catalogue request is pending. PHIVOLCS is the preferred final research dataset, subject to independent inspection and validation when received.
+The PHIVOLCS 2020-2026 M5+ catalogue is the active research-source dashboard dataset after independent inspection, validation, ADM2 processing, and controlled import. The USGS 2025 dataset remains an isolated provisional development/comparison dataset.
 
 The project must preserve raw files, processed datasets, database imports, source names, source event IDs, and dataset provenance. It must use a canonical source-independent earthquake schema, avoid automatic USGS/PHIVOLCS merging, and provide a controlled replacement and re-import procedure. USGS-derived statistics, rankings, and K-Means clusters must be labelled provisional development results rather than final research conclusions.
 
@@ -18,7 +18,11 @@ See [DATASET_TRANSITION_POLICY.md](docs/DATASET_TRANSITION_POLICY.md) for the co
 - USGS: `backend/data/raw/usgs/accurate_2025_usgs_dataset.csv`
 - PHIVOLCS: `backend/data/raw/phivolcs/Earthquake Catalogue of Philippines (2020-2026).xlsx`
 - Boundaries: `backend/data/boundaries/geoBoundaries-PHL-ADM2.geojson`
-- Current audit reports: `docs/DATA_INSPECTION_REPORT_CURRENT.md` and `docs/DATA_DICTIONARY_CURRENT.md`
+- Current audit reports: `docs/PHIVOLCS_DATA_INSPECTION_REPORT.md`, `docs/PHIVOLCS_DATA_DICTIONARY.md`, and `docs/PHIVOLCS_USGS_COMPARISON.md`
+
+## Final dataset policy decision
+
+PHIVOLCS and USGS remain separate source imports. The application does not merge or deduplicate their event records automatically. The dashboard explicitly requests `phivolcs-2020-2026-m5plus-v1`; the USGS import remains available through its own import ID. Any future reconciliation requires a separately approved matching rule, review report, and controlled re-import.
 
 ## Completed
 
@@ -68,6 +72,8 @@ See [DATASET_TRANSITION_POLICY.md](docs/DATASET_TRANSITION_POLICY.md) for the co
 - Added a source-level USGS/PHIVOLCS coverage comparison without merging event records.
 - Applied the PHIVOLCS database migration and imported 557 PHIVOLCS events with 557 separate cluster assignments under `phivolcs-2020-2026-m5plus-v1`.
 - Updated the dashboard default import and source labels to the PHIVOLCS M5+ catalogue while retaining the USGS import separately.
+- Completed the PHIVOLCS dashboard validation pass for scope, API-backed map/province/chart/cluster data, source labels, disclaimers, and dataset separation. See [PHIVOLCS_DASHBOARD_VALIDATION.md](docs/PHIVOLCS_DASHBOARD_VALIDATION.md).
+- Defined and implemented the experimental monthly PHIVOLCS M5+ count-forecasting workflow with seasonal-naive and Poisson-regression comparison. Province-level prediction remains intentionally unsupported. See [FORECASTING_METHODS.md](docs/FORECASTING_METHODS.md).
 - Extended the summary API response to preserve chart-ready magnitude, depth, and province distributions.
 - Verified the frontend production build with Vite.
 - Added Leaflet and React-Leaflet for the geographic map with clustered event popups.
@@ -143,7 +149,7 @@ Artifacts:
 
 ## Phase 6 result
 
-The database implementation is complete. The migration creates four tables with foreign keys, uniqueness protection, and query indexes. The current local PostgreSQL database was migrated and imported successfully with 794 earthquake records and 772 cluster assignments.
+The database implementation is complete. The migration creates four tables with foreign keys, uniqueness protection, and query indexes. The current local PostgreSQL database contains separate USGS and PHIVOLCS imports; PHIVOLCS has 557 events and 557 cluster assignments, while USGS has 794 events and 772 cluster assignments.
 
 See [DATABASE.md](docs/DATABASE.md) for the safe setup and verification procedure.
 
@@ -151,25 +157,25 @@ See [DATABASE.md](docs/DATABASE.md) for the safe setup and verification procedur
 
 The FastAPI backend is operational at the application-code level. The shared filter dependency supports source/import, date, magnitude, depth, province, geographic-status, and cluster filters. Analytics routes reuse the Phase 4 statistics and Phase 5 K-Means services. The API contract and local verification instructions are documented in [API.md](docs/API.md).
 
-The API tests use isolated SQLite and do not modify the original downloaded files. Live PostgreSQL readiness and import remain pending until the local `.env` password is configured; no password was guessed or stored in the repository.
+The API tests use isolated SQLite and do not modify the original downloaded files. Live PostgreSQL readiness, both source imports, and API-backed PHIVOLCS checks have been verified locally; credentials remain local-only.
 
 ## Phase 8 result
 
 The React dashboard is operational at the application-code level. It loads the Phase 7 API, keeps filter state in one place, renders server-derived statistics, plots returned event coordinates and cluster labels, and responds to narrow screens. When the API or database is unavailable, the interface explains the condition without fabricating statistics.
 
-The production bundle was verified with `npm.cmd run build`. The frontend remains explicitly labeled as a provisional USGS 2025 development view, and the original downloaded files were not modified.
+The production bundle was verified with `npm.cmd run build`. The frontend now defaults to the separately imported PHIVOLCS catalogue, while the USGS view remains isolated and provisional; the original downloaded files were not modified.
 
 ## Phase 9 result
 
 The React and FastAPI integration is complete at the application-code level. Leaflet renders API-returned coordinates with popups and map controls; Recharts renders API-derived distributions; one applied filter object drives all event and analytics requests; and reset restores the default 2025 range. The frontend API base URL can be configured through `frontend/.env.example`.
 
-Verification passed through the production build and backend regression suite. A native browser smoke check was attempted, but the computer-use approval timed out before a browser window could be opened; no unverified visual interaction result is being claimed. Live PostgreSQL-backed data testing remains pending until local credentials and imported records are available.
+Verification passed through the production build, backend regression suite, live local PostgreSQL checks, and direct frontend/API endpoint checks. A native browser smoke check was attempted separately, but the computer-use approval timed out before a browser window could be opened; no visual interaction result is claimed from that attempt.
 
 ## Phase 10 result
 
-The project is locally runnable and documented. The backend suite passes 9 tests, the frontend suite passes 5 tests in 2 files, the Vite production build passes, the FastAPI SQLite integration checks pass, and the provisional earthquake statistics were recalculated from the cleaned dataset. Final architecture and validation details are in [ARCHITECTURE.md](docs/ARCHITECTURE.md) and [FINAL_VALIDATION.md](docs/FINAL_VALIDATION.md).
+The project is locally runnable and documented. The backend suite passes 10 tests plus forecasting tests, the frontend suite passes 6 tests in 2 files, the Vite production build passes, the FastAPI SQLite integration checks pass, and the PHIVOLCS dashboard and forecast outputs were independently checked. Final architecture and validation details are in [ARCHITECTURE.md](docs/ARCHITECTURE.md) and [FINAL_VALIDATION.md](docs/FINAL_VALIDATION.md).
 
-The remaining release limitation is operational and research-related: PostgreSQL still needs local credentials/schema/import, and PHIVOLCS has not yet been independently inspected and imported. Current USGS findings must remain provisional.
+The remaining research limitation is methodological: the experimental monthly count forecast is not a prediction or warning system, and province-level prediction is not supported by the current sparse assigned sample.
 
 ## Historical Phase 2 result
 
@@ -197,7 +203,7 @@ Reusable production logic should remain in Python modules or services. Notebooks
 
 ## Current limitations and next actions
 
-1. Configure the local PostgreSQL password, run the migration, import the processed development dataset, and verify `/api/v1/system/ready`.
-2. Finalize the configurable Philippine spatial scope and offshore-event inclusion policy with the research requirements.
-3. Add PHIVOLCS as a separately inspected source adapter when the catalogue becomes available, then rerun all data-dependent analyses and tests.
+1. Review the experimental forecast report and its limitations.
+2. Decide whether forecast results should be exposed in a future clearly-labelled dashboard panel or remain report-only.
+3. If PHIVOLCS issues a revised catalogue, rerun the adapter, strict M5+ monthly series, forecast evaluation, and all dependent validation.
 

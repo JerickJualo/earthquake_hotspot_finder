@@ -43,13 +43,18 @@ The PHIVOLCS database import completed under `phivolcs-2020-2026-m5plus-v1` with
 
 ## Attribution and disclaimer review
 
-- The source dataset is identified in the UI and documentation as the downloaded USGS 2025 development dataset.
+- The active source dataset is identified in the UI and documentation as the supplied PHIVOLCS 2020-2026 M5+ catalogue; the USGS 2025 dataset is labelled separately as provisional development data.
 - The geographic layer is identified as `geoBoundaries-PHL-ADM2.geojson` and described as ADM2/province-level input.
 - The UI links to the USGS Earthquake Catalog, geoBoundaries, and PHIVOLCS websites.
 - The UI states that the results do not predict earthquakes or measure hazard.
 - The UI states that clusters are descriptive groupings, not rankings or final hazard conclusions.
 - The dataset transition policy states that PHIVOLCS must be independently inspected and that USGS/PHIVOLCS records must not be automatically merged.
 - The dashboard default import is PHIVOLCS and requests carry its import ID so USGS and PHIVOLCS records are not mixed in analytical views.
+- The focused dashboard validation is recorded in [PHIVOLCS_DASHBOARD_VALIDATION.md](PHIVOLCS_DASHBOARD_VALIDATION.md), including scope confirmation, live endpoint checks, and the separate-source policy.
+
+## Experimental forecasting validation
+
+The separate monthly-count forecasting workflow was run against the cleaned PHIVOLCS dataset. It analyzed 556 strict M5+ records across 81 monthly observations, compared a seasonal-naive baseline with Poisson regression using 57 rolling one-step test origins, and selected Poisson regression by lowest MAE. These results are dataset-relative experimental count forecasts, not earthquake predictions, warnings, or hazard conclusions. Details are in [FORECASTING_METHODS.md](FORECASTING_METHODS.md) and `forecast_phivolcs/FORECASTING_FINDINGS.md`.
 
 ## Known release limitations
 
