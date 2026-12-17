@@ -36,10 +36,10 @@ router = APIRouter(prefix="/api/v1/analytics", tags=["analytics"])
 
 
 FORECAST_LIMITATIONS = [
-    "This forecasts PHIVOLCS catalogue counts, not earthquake occurrence, location, magnitude, hazard, or warnings.",
-    "The supplied catalogue is historical, source-relative, limited to its M5+ scope, and ends in September 2026.",
-    "The forecast is dataset-relative and must not be presented as current monitoring.",
-    "Region, province, city, and weekly forecasts are unavailable until their sufficiency gates pass.",
+    "This estimates the number of PHIVOLCS catalogue records, not whether an earthquake will happen, where it will happen, how strong it will be, or how much damage it may cause.",
+    "The available catalogue is historical, limited to earthquakes of magnitude 5 and above, and ends in September 2026.",
+    "Periods after the last available month are estimates based on this dataset, not live monitoring of current earthquake activity.",
+    "Only Philippines-wide monthly estimates and yearly totals made from them are available. Other areas and weekly estimates are not available because the current records are not sufficient for a responsible estimate.",
 ]
 
 

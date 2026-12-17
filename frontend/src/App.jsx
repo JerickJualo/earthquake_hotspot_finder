@@ -40,9 +40,9 @@ const DEFAULT_FILTERS = {
 };
 
 const STATUS_LABELS = {
-  assigned: "Province assigned",
-  offshore_or_unassigned: "Offshore / unassigned",
-  outside_study_scope_candidate: "Outside-scope candidate",
+  assigned: "Inside a province",
+  offshore_or_unassigned: "Offshore or no province",
+  outside_study_scope_candidate: "Outside the study area",
 };
 
 const STATUS_COLORS = {
@@ -50,6 +50,44 @@ const STATUS_COLORS = {
   offshore_or_unassigned: "#f2b872",
   outside_study_scope_candidate: "#f27d92",
 };
+
+const MODEL_LABELS = {
+  historical_mean: "Historical average",
+  previous_period: "Previous period",
+  seasonal_naive: "Same period last year",
+  poisson_regression: "Poisson count model",
+  negative_binomial: "Overdispersed count model",
+};
+
+function modelLabel(model) {
+  return MODEL_LABELS[model] || String(model || "Unknown method").replaceAll("_", " ");
+}
+
+function modelExplanation(model) {
+  const explanations = {
+    historical_mean: "The estimate uses the average number of qualifying records seen in the available historical months.",
+    previous_period: "The estimate uses the number of qualifying records from the previous period.",
+    seasonal_naive: "The estimate uses the number of qualifying records from the same period in the previous year.",
+    poisson_regression: "This is a statistical counting method that looks for a gradual trend and repeating yearly pattern.",
+    negative_binomial: "This is a statistical counting method that allows the historical counts to vary more widely than a basic count model expects.",
+  };
+  return explanations[model] || "The service selected this method after testing it against simple historical comparisons.";
+}
+
+function formatForecastPeriod(period, compact = false) {
+  if (!period) return "—";
+  const parts = String(period).split("–");
+  const formatMonth = (value) => {
+    const [year, month] = String(value).split("-").map(Number);
+    if (!year || !month) return value;
+    return new Intl.DateTimeFormat(undefined, {
+      month: compact ? "short" : "long",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(new Date(Date.UTC(year, month - 1, 1)));
+  };
+  return parts.length === 2 ? `${formatMonth(parts[0])} – ${formatMonth(parts[1])}` : formatMonth(parts[0]);
+}
 
 const PHILIPPINES_BOUNDS = [
   [4.2, 116.5],
@@ -109,6 +147,31 @@ function SummaryCard({ label, value, detail, accent = "blue" }) {
   );
 }
 
+function BeginnerGuide({ forecast = false }) {
+  return (
+    <details className="help-panel" open={!forecast}>
+      <summary>{forecast ? "How to understand these estimates" : "How to read this dashboard"}</summary>
+      <div className="help-grid">
+        {forecast ? (
+          <>
+            <div><strong>Estimated records</strong><span>The central estimate of how many qualifying records may appear.</span></div>
+            <div><strong>Past average</strong><span>The average number of qualifying records in the available history.</span></div>
+            <div><strong>Likely count range</strong><span>A broad range of possible catalogue counts. It is not a warning or a guarantee.</span></div>
+            <div><strong>Future period</strong><span>The month or year being estimated after the available records end.</span></div>
+          </>
+        ) : (
+          <>
+            <div><strong>Map points</strong><span>Each point is one recorded earthquake. Bigger points mean larger magnitude.</span></div>
+            <div><strong>Bar charts</strong><span>A taller or longer bar means more records. It does not mean greater danger.</span></div>
+            <div><strong>Location groups</strong><span>Nearby records are placed in the same color group. Groups are not danger zones.</span></div>
+            <div><strong>Province list</strong><span>Shows where records fall inside a province boundary. Offshore records are listed separately.</span></div>
+          </>
+        )}
+      </div>
+    </details>
+  );
+}
+
 export function FilterBar({ draft, setDraft, onSubmit, onReset, loading }) {
   function update(key, value) {
     setDraft((current) => ({ ...current, [key]: value }));
@@ -118,10 +181,10 @@ export function FilterBar({ draft, setDraft, onSubmit, onReset, loading }) {
     <form className="filter-panel" onSubmit={onSubmit}>
       <div className="filter-heading">
         <div>
-          <p className="section-kicker">Explore the record set</p>
-          <h2>Shared filters</h2>
+          <p className="section-kicker">Explore the records</p>
+          <h2>Filters</h2>
         </div>
-        <span className="filter-note">UTC dates · inclusive range</span>
+        <span className="filter-note" title="UTC is the standard time used by the source data">Dates use source time · both dates included</span>
       </div>
       <div className="filter-grid">
         <label>
@@ -165,15 +228,15 @@ export function FilterBar({ draft, setDraft, onSubmit, onReset, loading }) {
           />
         </label>
         <label>
-          <span>Geographic scope</span>
+          <span>Location assignment</span>
           <select
             value={draft.geographic_assignment_status}
             onChange={(event) => update("geographic_assignment_status", event.target.value)}
           >
             <option value="">All statuses</option>
-            <option value="assigned">Province assigned</option>
-            <option value="offshore_or_unassigned">Offshore / unassigned</option>
-            <option value="outside_study_scope_candidate">Outside-scope candidates</option>
+            <option value="assigned">Inside a province</option>
+            <option value="offshore_or_unassigned">Offshore or no province</option>
+            <option value="outside_study_scope_candidate">Outside the study area</option>
           </select>
         </label>
         <div className="filter-actions">
@@ -294,11 +357,11 @@ function LegacyCoordinateMap({ assignments }) {
         })}
       </svg>
       <div className="map-legend">
-        <span><i className="legend-dot dot-cluster-a" /> Cluster 0</span>
-        <span><i className="legend-dot dot-cluster-b" /> Cluster 1</span>
+        <span><i className="legend-dot dot-cluster-a" /> Location group 0</span>
+        <span><i className="legend-dot dot-cluster-b" /> Location group 1</span>
         <span className="map-count">{validPoints.length} plotted records</span>
       </div>
-      <p className="map-footnote">Coordinates are plotted from the API response; this view is not a basemap or a hazard boundary.</p>
+      <p className="map-footnote">Each point is an earthquake record. This map shows location patterns; it is not a hazard map.</p>
     </div>
   );
 }
@@ -348,7 +411,7 @@ function CoordinateMap({ assignments }) {
                 {point.occurred_at ? formatDateTime(point.occurred_at) : "Time unavailable"}<br />
                 Magnitude {formatNumber(point.magnitude, 1)} · Depth {point.depth_km === null || point.depth_km === undefined ? "—" : `${formatNumber(point.depth_km, 1)} km`}<br />
                 {point.province_name || STATUS_LABELS[point.geographic_assignment_status] || "Unassigned"}<br />
-                Cluster {point.cluster_label}<br />
+                Location group {point.cluster_label}<br />
                 {Number(point.latitude).toFixed(3)}°N, {Number(point.longitude).toFixed(3)}°E
               </Popup>
             </CircleMarker>
@@ -356,11 +419,11 @@ function CoordinateMap({ assignments }) {
         })}
       </MapContainer>
       <div className="map-legend">
-        <span><i className="legend-dot dot-cluster-a" /> Cluster 0</span>
-        <span><i className="legend-dot dot-cluster-b" /> Cluster 1</span>
+        <span><i className="legend-dot dot-cluster-a" /> Location group 0</span>
+        <span><i className="legend-dot dot-cluster-b" /> Location group 1</span>
         <span className="map-count">{validPoints.length} plotted records</span>
       </div>
-      <p className="map-footnote">The view is constrained to the Philippines geographic extent. Marker size reflects magnitude; color identifies the K-Means cluster. This is not a hazard boundary.</p>
+      <p className="map-footnote">The map stays within the Philippines. Larger markers mean larger magnitude; colors show computer-created location groups. This is not a hazard map.</p>
     </div>
   );
 }
@@ -408,7 +471,7 @@ function RecentEvents({ events }) {
   return (
     <div className="table-scroll">
       <table>
-        <thead><tr><th>UTC time</th><th>Magnitude</th><th>Depth</th><th>Province / status</th></tr></thead>
+        <thead><tr><th>Time (UTC)</th><th>Magnitude</th><th>Depth</th><th>Province / location</th></tr></thead>
         <tbody>
           {events.map((event) => (
             <tr key={event.event_id}>
@@ -426,18 +489,18 @@ function RecentEvents({ events }) {
 
 const INSIGHT_ITEMS = [
   { id: "scope", label: "Scope", short: "SC" },
-  { id: "temporal", label: "Monthly", short: "MO" },
+  { id: "temporal", label: "Monthly records", short: "MO" },
   { id: "magnitude", label: "Magnitude", short: "MG" },
   { id: "depth", label: "Depth", short: "DP" },
   { id: "provinces", label: "Provinces", short: "PR" },
-  { id: "clusters", label: "Clusters", short: "CL" },
+  { id: "clusters", label: "Location groups", short: "LG" },
   { id: "records", label: "Records", short: "RE" },
 ];
 
 export function InsightRail({ active, onSelect }) {
   return (
     <nav className="insight-rail" aria-label="Open analytical views">
-      <p className="rail-label">Peek</p>
+      <p className="rail-label">Explore</p>
       {INSIGHT_ITEMS.map((item) => (
         <button
           className={`rail-button ${active === item.id ? "rail-button-active" : ""}`}
@@ -463,28 +526,28 @@ function InsightPeek({ active, summary, dashboard, onClose }) {
   if (active === "scope") {
     content = (
       <>
-        <p className="panel-copy">Only points intersecting an ADM2 polygon receive a province. Offshore and nearby-country records remain visible as separate statuses.</p>
+        <p className="panel-copy">A record receives a province only when its coordinates fall inside a province boundary. Offshore records and records outside the Philippines remain visible instead of being forced into a province.</p>
         <StatusBreakdown counts={summary.geographic_assignment_counts} />
-        <div className="mini-callout"><strong>{formatNumber(summary.assigned_province_count)}</strong><span>unique provinces represented in the filtered view</span></div>
+        <div className="mini-callout"><strong>{formatNumber(summary.assigned_province_count)}</strong><span>provinces represented by the records shown</span></div>
       </>
     );
   } else if (active === "temporal") {
-    content = <MonthlyChart items={summary.monthly_activity} />;
+    content = <><p className="panel-copy">Each bar shows how many earthquake records were recorded in that month. A taller bar means more records, not a stronger or more dangerous month.</p><MonthlyChart items={summary.monthly_activity} /></>;
   } else if (active === "magnitude") {
-    content = <DistributionBars items={summary.magnitude_distribution} labelKey="magnitude_bin" valueKey="earthquake_count" color="coral" />;
+    content = <><p className="panel-copy">This groups records by earthquake size. The bars show how many records fall into each size range.</p><DistributionBars items={summary.magnitude_distribution} labelKey="magnitude_bin" valueKey="earthquake_count" color="coral" /></>;
   } else if (active === "depth") {
-    content = <DistributionBars items={summary.depth_distribution} labelKey="depth_bin" valueKey="earthquake_count" color="teal" />;
+    content = <><p className="panel-copy">This groups records by how deep they began. The bars show how many records fall into each depth range.</p><DistributionBars items={summary.depth_distribution} labelKey="depth_bin" valueKey="earthquake_count" color="teal" /></>;
   } else if (active === "provinces") {
-    content = <ProvinceRanking provinces={dashboard.provinces} />;
+    content = <><p className="panel-copy">This list counts records whose coordinates fall inside each province boundary. It is a record count, not a safety ranking.</p><ProvinceRanking provinces={dashboard.provinces} /></>;
   } else if (active === "clusters") {
     content = (
       <>
-        <div className="cluster-summary-list">{dashboard.clusters.summaries.map((cluster) => <div className="cluster-summary" key={cluster.cluster_label}><span className="cluster-swatch" style={{ background: ["#66d9c2", "#f4b860", "#ff7d9d", "#9b8cff"][cluster.cluster_label % 4] }} /><div><strong>Cluster {cluster.cluster_label}</strong><span>{formatNumber(cluster.record_count)} records - mean M {formatNumber(cluster.mean_magnitude, 2)}</span></div><b>{formatNumber(cluster.percentage_of_clustered_records, 1)}%</b></div>)}</div>
-        <p className="small-note">Cluster labels are identifiers, not rankings. K-Means uses projected coordinates only.</p>
+        <div className="cluster-summary-list">{dashboard.clusters.summaries.map((cluster) => <div className="cluster-summary" key={cluster.cluster_label}><span className="cluster-swatch" style={{ background: ["#66d9c2", "#f4b860", "#ff7d9d", "#9b8cff"][cluster.cluster_label % 4] }} /><div><strong>Location group {cluster.cluster_label}</strong><span>{formatNumber(cluster.record_count)} records · average magnitude {formatNumber(cluster.mean_magnitude, 2)}</span></div><b>{formatNumber(cluster.percentage_of_clustered_records, 1)}%</b></div>)}</div>
+        <p className="small-note">These groups are created from event locations. They are not rankings, danger zones, or proof that one area is more hazardous.</p>
       </>
     );
   } else if (active === "records") {
-    content = <RecentEvents events={dashboard.events.data} />;
+    content = <><p className="panel-copy">These are the individual records currently included by your filters. Times are shown in UTC, the standard time used by the source data.</p><RecentEvents events={dashboard.events.data} /></>;
   }
 
   return (
@@ -510,30 +573,30 @@ export function ForecastControls({ draft, setDraft, onSubmit, onReset, loading }
   return (
     <form className="filter-panel forecast-controls" onSubmit={onSubmit}>
       <div className="filter-heading">
-        <div><p className="section-kicker">Dataset-relative count forecast</p><h2>Forecast controls</h2></div>
+        <div><p className="section-kicker">Forecast from available records</p><h2>Forecast controls</h2></div>
         <span className="filter-note">PHIVOLCS only</span>
       </div>
       <div className="forecast-control-grid">
         <label>
-          <span>Geography</span>
+          <span>Area</span>
           <select value={draft.geography} onChange={(event) => update("geography", event.target.value)}>
             <option value="philippines">Philippines-wide</option>
-            <option value="province" disabled>Province (not available)</option>
-            <option value="region" disabled>Region (not available)</option>
-            <option value="city" disabled>City (disabled)</option>
+            <option value="province" disabled>Province (not available yet)</option>
+            <option value="region" disabled>Region (not available yet)</option>
+            <option value="city" disabled>City (not available yet)</option>
           </select>
         </label>
         <label><span>Area</span><input value={draft.area} readOnly aria-label="Forecast area" /></label>
         <label>
-          <span>Time scale</span>
+          <span>Forecast period</span>
           <select value={draft.time_scale} onChange={(event) => update("time_scale", event.target.value)}>
             <option value="month">Month</option>
-            <option value="year">Year (12-month aggregate)</option>
-            <option value="week" disabled>Week (unavailable)</option>
+            <option value="year">Year (adds 12 monthly estimates)</option>
+            <option value="week" disabled>Week (not available yet)</option>
           </select>
         </label>
         <label>
-          <span>Future periods</span>
+          <span>How many periods?</span>
           <select value={draft.horizon} onChange={(event) => update("horizon", event.target.value)}>
             {(draft.time_scale === "year" ? [1, 2, 3] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]).map((value) => (
               <option value={value} key={value}>{value} {draft.time_scale === "year" ? "year" : "month"}{value === 1 ? "" : "s"}</option>
@@ -551,23 +614,44 @@ export function ForecastControls({ draft, setDraft, onSubmit, onReset, loading }
 
 function ForecastComparisonChart({ points }) {
   if (!points?.length) return <p className="empty-state">No forecast points are available.</p>;
+  const chartPoints = points.map((point) => ({
+    ...point,
+    display_period: formatForecastPeriod(point.period, true),
+  }));
   return (
-    <div className="recharts-box forecast-chart" aria-label="Forecast and historical baseline comparison">
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={points} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
+    <>
+      <div className="recharts-box forecast-chart" aria-label="Estimated records compared with the past average">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={chartPoints} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
           <CartesianGrid stroke="rgba(190, 211, 236, 0.09)" vertical={false} />
-          <XAxis dataKey="period" axisLine={false} tickLine={false} tick={{ fill: "#8f9eb2", fontSize: 10 }} />
+          <XAxis dataKey="display_period" axisLine={false} tickLine={false} tick={{ fill: "#8f9eb2", fontSize: 10 }} />
           <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fill: "#8f9eb2", fontSize: 10 }} />
           <Tooltip
             cursor={{ fill: "rgba(109, 181, 255, 0.08)" }}
             contentStyle={{ background: "#172438", border: "1px solid rgba(190, 211, 236, 0.18)", borderRadius: 8, color: "#e7edf5", fontSize: 12 }}
-            formatter={(value, name) => [formatNumber(value, 1), name === "expected_count" ? "Expected count" : "Historical mean"]}
+            formatter={(value, name) => [formatNumber(value, 1), name === "expected_count" ? "About this many records" : "Past average"]}
           />
           <Bar dataKey="expected_count" name="expected_count" fill="#66d9c2" radius={[5, 5, 0, 0]} barSize={18} />
           <Bar dataKey="historical_mean_baseline" name="historical_mean_baseline" fill="#6db5ff" radius={[5, 5, 0, 0]} barSize={18} />
-        </BarChart>
-      </ResponsiveContainer>
-    </div>
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+      <div className="forecast-chart-legend" aria-label="Chart legend"><span><i className="legend-dot dot-forecast" /> About this many records</span><span><i className="legend-dot dot-average" /> Past average</span></div>
+    </>
+  );
+}
+
+function ForecastReadingGuide() {
+  return (
+    <section className="forecast-reading-guide" aria-label="How to read the forecast result">
+      <div><p className="section-kicker">Start here</p><h2>How to read the result</h2><p>Read each forecast as a rough estimate of the number of catalogue records, not as a prediction of a specific earthquake.</p></div>
+      <div className="forecast-reading-grid">
+        <article><strong>1. Period</strong><p><b>October 2026</b> means the month from October 1 through October 31, 2026. A year range shows the twelve months being added together.</p></article>
+        <article><strong>2. Estimated records</strong><p><b>7 records</b> means the model's central estimate is about seven qualifying PHIVOLCS records for that period. It does not guarantee that seven earthquakes will happen.</p></article>
+        <article><strong>3. Likely count range</strong><p><b>0–22</b> shows a broad range of catalogue counts the model considers possible. It is not a danger range, a warning, or a probability of an earthquake.</p></article>
+        <article><strong>4. Past average</strong><p>This is the average number of qualifying records per month in the available history. It is shown as a simple reference for comparison.</p></article>
+      </div>
+    </section>
   );
 }
 
@@ -606,10 +690,11 @@ export function ExperimentalForecastPage() {
   return (
     <section className="forecast-page-content">
       <div className="dashboard-context-header">
-        <div><p className="eyebrow">Experimental forecast</p><h1>Estimate catalogue counts.</h1><p className="intro-copy">Explore a cautious, historical count forecast for the PHIVOLCS M5+ catalogue. This page is separate from the spatial view.</p></div>
-        <div className="dashboard-context-note"><span className="note-icon">!</span><span>These are dataset-relative statistical estimates, not earthquake predictions, warnings, or hazard forecasts.</span></div>
+        <div><p className="eyebrow">Experimental forecast</p><h1>Estimate the number of records.</h1><p className="intro-copy">Explore a cautious estimate of how many magnitude 5 and above earthquake records may appear in a future period, based on the available PHIVOLCS history.</p></div>
+        <div className="dashboard-context-note"><span className="note-icon">!</span><span>These estimates use historical records only. They are not earthquake predictions, warnings, or hazard forecasts.</span></div>
       </div>
 
+      <ForecastReadingGuide />
       <ForecastControls draft={draft} setDraft={setDraft} onSubmit={submitForecast} onReset={resetForecast} loading={loading} />
       {error && <section className="error-banner" role="alert"><div><strong>Forecast unavailable</strong><p>{error}</p></div><button className="quiet-button" type="button" onClick={() => loadForecast(applied)}>Try again</button></section>}
       {loading && !forecast ? (
@@ -617,16 +702,16 @@ export function ExperimentalForecastPage() {
       ) : forecast ? (
         <>
           <section className="summary-grid forecast-summary" aria-label="Forecast summary">
-            <SummaryCard label="Selected model" value={forecast.selected_model.replaceAll("_", " ")} detail="Chosen after rolling historical evaluation" accent="green" />
-            <SummaryCard label="Observed catalogue" value={`${formatNumber(forecast.analyzed_m5_plus_record_count)} M5+`} detail={`${forecast.observed_start_month} — ${forecast.observed_end_month}`} accent="blue" />
-            <SummaryCard label="First expected count" value={formatNumber(forecast.forecast[0]?.expected_count, 1)} detail={`${forecast.time_scale}: ${forecast.forecast[0]?.period}`} accent="coral" />
+            <SummaryCard label="Method used" value={modelLabel(forecast.selected_model)} detail="Chosen after testing the available history" accent="green" />
+            <SummaryCard label="Records studied (magnitude 5+)" value={formatNumber(forecast.analyzed_m5_plus_record_count)} detail={`${forecast.observed_start_month} — ${forecast.observed_end_month}`} accent="blue" />
+            <SummaryCard label="First estimate" value={`${formatNumber(forecast.forecast[0]?.expected_count, 1)} records`} detail={formatForecastPeriod(forecast.forecast[0]?.period)} accent="coral" />
             <SummaryCard label="Source" value="PHIVOLCS" detail="Separate controlled import; USGS excluded" accent="violet" />
           </section>
           <section className="forecast-result-grid">
-            <article className="panel"><div className="panel-heading"><div><p className="section-kicker">Historical comparison</p><h2>Expected count vs baseline</h2></div><span className="panel-unit">catalogue records</span></div><ForecastComparisonChart points={forecast.forecast} /><p className="small-note">The table ranges below are 95% predictive count ranges. They are not confidence intervals for earthquake occurrence.</p></article>
-            <article className="panel forecast-explanation"><div className="panel-heading"><div><p className="section-kicker">How to read this</p><h2>{forecast.selected_model.replaceAll("_", " ")}</h2></div></div><p className="panel-copy">{forecast.selected_model_reason}. The service compares a historical mean, previous-period, seasonal-naive, Poisson, and Negative Binomial count model using time-ordered testing.</p><div className="mini-callout"><strong>{formatNumber(forecast.historical_comparison.historical_mean_monthly_count, 2)}</strong><span>historical mean records per month</span></div><p className="small-note">Observed source: {forecast.source_name} · import {forecast.import_id}. Target: {forecast.target}.</p></article>
+            <article className="panel"><div className="panel-heading"><div><p className="section-kicker">Visual comparison</p><h2>Estimate and past average</h2></div><span className="panel-unit">number of records</span></div><ForecastComparisonChart points={forecast.forecast} /><p className="small-note">Green bars show the estimate for each future period. Blue bars show the average from the available past records.</p></article>
+            <article className="panel forecast-explanation"><div className="panel-heading"><div><p className="section-kicker">How to read this</p><h2>{modelLabel(forecast.selected_model)}</h2></div></div><p className="panel-copy">{modelExplanation(forecast.selected_model)} The service also checks whether this method performs better than simple historical comparisons before using it.</p><div className="mini-callout"><strong>{formatNumber(forecast.historical_comparison.historical_mean_monthly_count, 2)}</strong><span>average records per month in the available history</span></div><details className="technical-details"><summary>Show technical method names</summary><p>Historical average, previous period, same period last year, Poisson count model, and overdispersed count model are compared using time-ordered testing.</p></details><p className="small-note">Source: {forecast.source_name} · dataset version: {forecast.import_id}. Target: records with magnitude 5.0 or above.</p></article>
           </section>
-          <section className="panel forecast-table-panel"><div className="panel-heading"><div><p className="section-kicker">Forecast output</p><h2>Expected catalogue records</h2></div><span className="panel-unit">{forecast.time_scale}-relative periods</span></div><div className="table-scroll"><table className="forecast-table"><thead><tr><th>Period</th><th>Expected</th><th>95% predictive range</th><th>Historical mean</th><th>Model</th></tr></thead><tbody>{forecast.forecast.map((point) => <tr key={point.period}><td><strong>{point.period}</strong></td><td>{formatNumber(point.expected_count, 1)}</td><td>{formatNumber(point.lower_95)} — {formatNumber(point.upper_95)}</td><td>{formatNumber(point.historical_mean_baseline, 1)}</td><td>{point.model.replaceAll("_", " ")}</td></tr>)}</tbody></table></div></section>
+          <section className="panel forecast-table-panel"><div className="panel-heading"><div><p className="section-kicker">Forecast output</p><h2>What the numbers mean</h2></div><span className="panel-unit">based on historical records</span></div><div className="table-scroll"><table className="forecast-table"><thead><tr><th>Period being estimated</th><th>About this many records</th><th>Broad possible range</th><th>Past average</th><th>How it was estimated</th></tr></thead><tbody>{forecast.forecast.map((point) => <tr key={point.period}><td><strong>{formatForecastPeriod(point.period)}</strong></td><td>{formatNumber(point.expected_count, 1)}</td><td>{formatNumber(point.lower_95)} — {formatNumber(point.upper_95)}</td><td>{formatNumber(point.historical_mean_baseline, 1)}</td><td>{modelLabel(point.model)}</td></tr>)}</tbody></table></div><p className="small-note">The number in the second column is the central estimate. The range is included to show that the estimate is uncertain.</p></section>
           <section className="forecast-disclaimer" aria-label="Forecast limitations"><p className="section-kicker">Limitations and disclaimer</p><h2>Do not treat this as an earthquake prediction.</h2><ul>{forecast.limitations.map((limitation) => <li key={limitation}>{limitation}</li>)}</ul></section>
         </>
       ) : null}
@@ -647,13 +732,13 @@ function LandingPage({ onOpenDashboard, onOpenForecast }) {
         </div>
         <div className="landing-note">
           <span className="note-icon">i</span>
-          <div><strong>PHIVOLCS research-source view</strong><br />The current dashboard uses the PHIVOLCS M5+ catalogue. It describes historical records and spatial groupings; it does not predict earthquakes or measure hazard.</div>
+          <div><strong>PHIVOLCS research-source view</strong><br />The current dashboard uses the PHIVOLCS catalogue of magnitude 5 and above records. It describes historical records and location groups; it does not predict earthquakes or measure hazard.</div>
         </div>
       </div>
 
       <div className="landing-highlights" aria-label="Dashboard capabilities">
         <article className="landing-highlight"><span className="highlight-number">01</span><h2>See the geography</h2><p>Keep the Philippines spatial view in focus while the supporting analyses open as side peeks.</p></article>
-        <article className="landing-highlight"><span className="highlight-number">02</span><h2>Trace the inputs</h2><p>Follow the imported PHIVOLCS records, ADM2 province assignments, and source references used by the application.</p></article>
+        <article className="landing-highlight"><span className="highlight-number">02</span><h2>Trace the inputs</h2><p>Follow the imported PHIVOLCS records, province-boundary assignments, and source references used by the application.</p></article>
         <article className="landing-highlight"><span className="highlight-number">03</span><h2>Explore carefully</h2><p>Apply shared date, magnitude, and geographic-scope filters before interpreting distributions or clusters.</p></article>
       </div>
 
@@ -758,7 +843,7 @@ function App() {
             <i /> {backendState === "connected" ? "API connected" : backendState === "database-pending" ? "Database pending" : backendState === "checking" ? "Connecting" : "API unavailable"}
           </span>
           ) : <span className="connection-pill connection-connected"><i /> Explore overview</span>}
-          <span className="dataset-pill">PHIVOLCS · 2020–Sep 2026 M5+ catalogue</span>
+          <span className="dataset-pill">PHIVOLCS · 2020–Sep 2026 · magnitude 5+ records</span>
         </div>
       </header>
 
@@ -770,9 +855,10 @@ function App() {
         ) : (
           <>
         <section className="dashboard-context-header">
-          <div><p className="eyebrow">Map Dashboard</p><h1>Spatial view</h1><p className="intro-copy">The Philippines map stays in place while filters and supporting analyses open around it.</p></div>
-          <div className="dashboard-context-note"><span className="note-icon">+</span><span>Use the peek buttons on the map to inspect distributions, province activity, clusters, scope, and records.</span></div>
+          <div><p className="eyebrow">Map Dashboard</p><h1>Spatial view</h1><p className="intro-copy">The Philippines map stays in place while supporting information opens beside it.</p></div>
+          <div className="dashboard-context-note"><span className="note-icon">+</span><span>Use the Explore buttons on the map to see monthly activity, magnitude, depth, provinces, location groups, and records.</span></div>
         </section>
+        <BeginnerGuide />
         <section className="dashboard-intro">
           <div>
             <p className="eyebrow">Philippine earthquake analytics</p>
@@ -781,7 +867,7 @@ function App() {
           </div>
           <div className="intro-note">
             <span className="note-icon">i</span>
-            <div><strong>Historical catalogue view</strong><br />This dashboard describes the supplied PHIVOLCS M5+ catalogue. It does not predict earthquakes or measure hazard.</div>
+            <div><strong>Historical catalogue view</strong><br />This dashboard describes the supplied PHIVOLCS catalogue of magnitude 5 and above records. It does not predict earthquakes or measure hazard.</div>
           </div>
         </section>
 
@@ -805,16 +891,16 @@ function App() {
         ) : dashboard ? (
           <>
             <section className="summary-grid" aria-label="Summary statistics">
-              <SummaryCard label="Records in view" value={formatNumber(summary.record_count)} detail={activeRange} accent="blue" />
-              <SummaryCard label="Magnitude range" value={`${formatNumber(summary.numeric_summary.magnitude?.min, 1)} — ${formatNumber(summary.numeric_summary.magnitude?.max, 1)}`} detail={`Median ${formatNumber(summary.numeric_summary.magnitude?.median, 1)}`} accent="coral" />
-              <SummaryCard label="Provinces represented" value={formatNumber(summary.assigned_province_count)} detail="ADM2 point assignments" accent="green" />
-              <SummaryCard label="Spatial clusters" value={`K = ${dashboard.clusters.selected_k}`} detail={`${formatNumber(dashboard.clusters.eligible_record_count)} eligible records`} accent="violet" />
+              <SummaryCard label="Records in view" value={formatNumber(summary.record_count)} detail="Records matching your filters" accent="blue" />
+              <SummaryCard label="Magnitude range" value={`${formatNumber(summary.numeric_summary.magnitude?.min, 1)} — ${formatNumber(summary.numeric_summary.magnitude?.max, 1)}`} detail={`Middle value: ${formatNumber(summary.numeric_summary.magnitude?.median, 1)}`} accent="coral" />
+              <SummaryCard label="Provinces represented" value={formatNumber(summary.assigned_province_count)} detail="Provinces found in the records shown" accent="green" />
+              <SummaryCard label="Location groups" value={`${dashboard.clusters.selected_k}`} detail={`${formatNumber(dashboard.clusters.eligible_record_count)} records grouped by location`} accent="violet" />
             </section>
 
             {/* Legacy stacked panels replaced by the map-first side-peek workspace below.
             <section className="content-grid map-grid-section">
               <article className="panel map-panel">
-                <div className="panel-heading"><div><p className="section-kicker">Spatial view</p><h2>Where records cluster</h2></div><span className="metric-chip">Silhouette {formatNumber(dashboard.clusters.silhouette_score, 3)}</span></div>
+                <div className="panel-heading"><div><p className="section-kicker">Spatial view</p><h2>Where records group</h2></div><span className="metric-chip">Colors show nearby-record groups</span></div>
                 <CoordinateMap assignments={dashboard.clusters.assignments} />
               </article>
               <article className="panel status-panel">
@@ -840,12 +926,12 @@ function App() {
             */}
             <section className="visual-workspace" aria-label="Spatial view and analytical side peeks">
               <article className="panel map-panel main-map-panel">
-                <div className="panel-heading"><div><p className="section-kicker">Spatial view</p><h2>Where records cluster</h2></div><span className="metric-chip">Silhouette {formatNumber(dashboard.clusters.silhouette_score, 3)}</span></div>
+                <div className="panel-heading"><div><p className="section-kicker">Spatial view</p><h2>Where records group</h2></div><span className="metric-chip">Colors show nearby-record groups</span></div>
                 <CoordinateMap assignments={dashboard.clusters.assignments} />
                 <div className="map-metrics">
-                  <span><strong>{formatNumber(dashboard.clusters.eligible_record_count)}</strong> plotted eligible records</span>
-                  <span><strong>{formatNumber(dashboard.clusters.excluded_record_count)}</strong> outside clustering scope</span>
-                  <span><strong>K = {dashboard.clusters.selected_k}</strong> selected spatial groups</span>
+                  <span><strong>{formatNumber(dashboard.clusters.eligible_record_count)}</strong> records shown on the map</span>
+                  <span><strong>{formatNumber(dashboard.clusters.excluded_record_count)}</strong> records not grouped</span>
+                  <span><strong>{dashboard.clusters.selected_k}</strong> location groups found</span>
                 </div>
               </article>
               <InsightRail active={activeInsight} onSelect={setActiveInsight} />
@@ -857,11 +943,11 @@ function App() {
         )}
 
         <section className="footer-grid">
-          <article className="footer-card"><p className="section-kicker">Sources</p><h2>Trace the inputs</h2><p>Results are built from the imported canonical event records and ADM2 geographic assignments.</p><div className="source-links"><a href="https://earthquake.usgs.gov/earthquakes/search/" target="_blank" rel="noreferrer">USGS Earthquake Catalog ↗</a><a href="https://www.geoboundaries.org/" target="_blank" rel="noreferrer">geoBoundaries ↗</a><a href="https://www.phivolcs.dost.gov.ph/" target="_blank" rel="noreferrer">PHIVOLCS · preferred final source ↗</a></div></article>
+          <article className="footer-card"><p className="section-kicker">Sources</p><h2>Trace the inputs</h2><p>Results use the imported PHIVOLCS records and province-boundary data used to assign locations.</p><div className="source-links"><a href="https://earthquake.usgs.gov/earthquakes/search/" target="_blank" rel="noreferrer">USGS Earthquake Catalog ↗</a><a href="https://www.geoboundaries.org/" target="_blank" rel="noreferrer">geoBoundaries ↗</a><a href="https://www.phivolcs.dost.gov.ph/" target="_blank" rel="noreferrer">PHIVOLCS · preferred final source ↗</a></div></article>
           <article className="footer-card disclaimer-card"><p className="section-kicker">Scientific disclaimer</p><h2>Use this as an exploratory lens.</h2><p>These records and clusters are descriptive. They do not establish earthquake prediction, recurrence probability, causation, or provincial hazard. PHIVOLCS notes that catalogue parameters remain subject to recalculation, and the supplied file ends on September 1, 2026.</p></article>
         </section>
       </main>
-      <footer className="site-footer"><span>Earthquake Hotspot Finder · Phase 8 dashboard</span><span>Historical dataset-relative view · UTC</span></footer>
+      <footer className="site-footer"><span>Earthquake Hotspot Finder · PHIVOLCS research workspace</span><span>Historical dataset-relative view · UTC</span></footer>
     </div>
   );
 }

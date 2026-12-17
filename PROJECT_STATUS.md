@@ -78,6 +78,8 @@ PHIVOLCS and USGS remain separate source imports. The application does not merge
 - Completed the Order 1-4 scope/data-sufficiency/target/baseline audit. Only Philippines-wide monthly forecasting is approved for the initial interface; the audit and baseline artifacts are under `docs/forecast_phivolcs/`.
 - Completed Orders 5-8: Poisson and overdispersion-justified Negative Binomial comparison, rolling metrics and coverage checks, availability rules, uncertainty ranges, historical baselines, provenance metadata, and scientific disclaimers. The safe selected output currently uses the historical-mean baseline because neither candidate consistently beats it.
 - Completed Orders 9-12: added the PHIVOLCS-only forecast API with monthly and controlled yearly output, strict unsupported/sparse-data rejection, a separate Experimental Forecast frontend page, forecast comparison chart/table, source labels, reset and error states, focused backend/frontend tests, and final forecast research documentation.
+- Added a beginner-friendly interface pass: plain-language filters and map labels, an expandable dashboard guide, explanations for location groups and count ranges, and optional technical forecast terminology.
+- Added the detailed beginner and presentation guide in [BEGINNER_SYSTEM_GUIDE.md](docs/BEGINNER_SYSTEM_GUIDE.md), covering the system purpose, datasets, processing pipeline, machine-learning methods, forecast result, limitations, advantages, disadvantages, and presentation script.
 - Extended the summary API response to preserve chart-ready magnitude, depth, and province distributions.
 - Verified the frontend production build with Vite.
 - Added Leaflet and React-Leaflet for the geographic map with clustered event popups.

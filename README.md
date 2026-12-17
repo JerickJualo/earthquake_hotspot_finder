@@ -39,6 +39,10 @@ The forecasting control gate is also documented in [SCOPE_AUDIT.md](docs/forecas
 
 Orders 9-12 are now implemented: `GET /api/v1/analytics/forecast` provides safe PHIVOLCS-only monthly forecasts and controlled yearly aggregates, while the separate `Experimental Forecast` page provides area/time-scale controls, baseline comparison charts, uncertainty ranges, model explanations, and limitations. Unsupported geography, weekly requests, non-PHIVOLCS imports, missing imports, and insufficient series are rejected. See [FORECAST_API.md](docs/FORECAST_API.md) and [EXPERIMENTAL_FORECAST_FEATURE.md](docs/EXPERIMENTAL_FORECAST_FEATURE.md).
 
+The interface is designed for beginners: the dashboard includes an expandable plain-language guide, technical terms are explained beside the visuals, and advanced model names are kept in an optional technical section.
+
+For a complete beginner-friendly explanation and presentation guide, see [BEGINNER_SYSTEM_GUIDE.md](docs/BEGINNER_SYSTEM_GUIDE.md).
+
 ## Technology foundation
 
 - Python, FastAPI, SQLAlchemy, Alembic, PostgreSQL

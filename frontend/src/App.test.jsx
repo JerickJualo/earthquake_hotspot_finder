@@ -65,13 +65,13 @@ describe("InsightRail", () => {
   it("opens a selected peek and toggles it closed when clicked again", () => {
     const onSelect = vi.fn();
     const { rerender } = render(<InsightRail active={null} onSelect={onSelect} />);
-    const monthlyButton = screen.getByRole("button", { name: "Open Monthly side peek" });
+    const monthlyButton = screen.getByRole("button", { name: "Open Monthly records side peek" });
 
     fireEvent.click(monthlyButton);
     expect(onSelect).toHaveBeenCalledWith("temporal");
 
     rerender(<InsightRail active="temporal" onSelect={onSelect} />);
-    fireEvent.click(screen.getByRole("button", { name: "Open Monthly side peek" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open Monthly records side peek" }));
     expect(onSelect).toHaveBeenLastCalledWith(null);
   });
 });
@@ -93,8 +93,8 @@ describe("ForecastControls", () => {
     );
 
     expect(screen.getByLabelText("Forecast area").value).toBe("Philippines");
-    expect(screen.getByRole("option", { name: "City (disabled)" }).disabled).toBe(true);
-    fireEvent.change(screen.getByLabelText("Time scale"), { target: { value: "year" } });
+    expect(screen.getByRole("option", { name: "City (not available yet)" }).disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText("Forecast period"), { target: { value: "year" } });
     expect(setDraft).toHaveBeenCalledTimes(1);
     expect(setDraft.mock.calls[0][0]({ geography: "philippines", area: "Philippines", time_scale: "month", horizon: "6" })).toMatchObject({ time_scale: "year", horizon: "1" });
     fireEvent.click(screen.getByRole("button", { name: "Reset" }));
