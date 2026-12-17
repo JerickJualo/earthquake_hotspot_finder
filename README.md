@@ -35,6 +35,8 @@ The PHIVOLCS results are still descriptive historical catalogue results, not ear
 
 The predictive-model phase is now formally defined separately from K-Means: forecast strict PHIVOLCS M5+ catalogue record counts by month using a seasonal-naive baseline and Poisson regression. The target, forecast period, evaluation protocol, provenance safeguards, and limitations are recorded in [PREDICTIVE_MODEL_PHASE.md](docs/PREDICTIVE_MODEL_PHASE.md). These are dataset-relative count forecasts, not earthquake predictions or warnings. See [FORECASTING_METHODS.md](docs/FORECASTING_METHODS.md) and [forecast findings](docs/forecast_phivolcs/FORECASTING_FINDINGS.md).
 
+The forecasting control gate is also documented in [SCOPE_AUDIT.md](docs/forecast_phivolcs/SCOPE_AUDIT.md). The initial supported controls are Philippines-wide and monthly only; weekly, yearly-direct, region, province, and city controls are deferred until they pass a new sufficiency and evaluation review.
+
 ## Technology foundation
 
 - Python, FastAPI, SQLAlchemy, Alembic, PostgreSQL

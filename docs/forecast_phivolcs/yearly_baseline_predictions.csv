@@ -1,0 +1,5 @@
+period,actual_count,historical_mean_prediction,previous_period_prediction,seasonal_naive_prediction
+2023,117,73.33333333333333,92.0,92.0
+2024,69,84.25,117.0,117.0
+2025,72,81.2,69.0,69.0
+2026,78,79.66666666666667,72.0,72.0

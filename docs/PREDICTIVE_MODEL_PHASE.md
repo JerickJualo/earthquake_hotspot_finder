@@ -74,3 +74,9 @@ Run the phase from `backend/`:
 ```
 
 The implementation is in `backend/app/services/forecasting_service.py`; generated outputs are in `docs/forecast_phivolcs/`.
+
+Before adding another geography or time scale, rerun the scope gate:
+
+```powershell
+.\.venv\Scripts\python.exe -m app.services.run_forecasting_audit
+```

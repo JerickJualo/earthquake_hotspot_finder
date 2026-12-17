@@ -1,0 +1,329 @@
+{
+  "scope_policy": {
+    "source_name": "PHIVOLCS",
+    "import_id": "phivolcs-2020-2026-m5plus-v1",
+    "minimum_canonical_magnitude": 5.0,
+    "timezone": "UTC/GMT as supplied by PHIVOLCS",
+    "historical_only": true,
+    "dataset_relative_reference": "latest supplied PHIVOLCS event month, September 2026",
+    "usgs_policy": "USGS records are not included or merged",
+    "national_offshore_policy": "Retain offshore/unassigned events in Philippines-wide counts",
+    "province_policy": "Use ADM2 point-in-polygon assignments only; leave offshore/unassigned events out of province counts",
+    "region_policy": "No region forecast until a reviewed province-to-region mapping is added",
+    "city_policy": "No city forecast until reliable city fields and boundaries are available",
+    "missing_period_policy": "Represent a period with no qualifying catalogue records as count zero",
+    "next_week_definition": "The next UTC Monday-Sunday period after the observed end, only if weekly forecasting is approved later",
+    "next_month_definition": "The first calendar month after the observed end month, UTC; current output begins October 2026",
+    "next_year_definition": "The next 12 calendar months after the observed end; derive by summing monthly forecasts, not a direct annual model"
+  },
+  "provenance": {
+    "input_records": 557,
+    "strict_m5_plus_records": 556,
+    "excluded_below_threshold_or_invalid_records": 1,
+    "source_name": "PHIVOLCS",
+    "import_id": "phivolcs-2020-2026-m5plus-v1",
+    "input_sha256": "a8c66ac564a37bbee90a1995cbf03b92929c46e3b58794aa006c50eee40cb73d"
+  },
+  "frequency_audit": {
+    "weekly": {
+      "period_count": 349,
+      "start_period": "2019-12-30/2020-01-05",
+      "end_period": "2026-08-31/2026-09-06",
+      "total_events": 556,
+      "nonzero_periods": 239,
+      "zero_periods": 110,
+      "zero_period_fraction": 0.3151862464183381,
+      "mean_count": 1.5931232091690544,
+      "median_count": 1.0,
+      "maximum_count": 23,
+      "seasonal_periods": 52,
+      "minimum_training_periods": 104,
+      "recommendation": "exploratory_only_not_initial_control",
+      "reason": "The national weekly series is sparse; validate a weekly model separately before exposing it.",
+      "baseline_evaluation": {
+        "evaluation_period": {
+          "first_test_period": "2021-12-27/2022-01-02",
+          "last_test_period": "2026-08-31/2026-09-06",
+          "test_origins": 245,
+          "minimum_training_periods": 104
+        },
+        "metrics": {
+          "historical_mean": {
+            "mae": 1.40629425349568,
+            "rmse": 2.519448661241115,
+            "mean_poisson_deviance": 2.4136203224765596
+          },
+          "previous_period": {
+            "mae": 1.779591836632653,
+            "rmse": 2.920721185614601,
+            "mean_poisson_deviance": 18.602687996727177
+          },
+          "seasonal_naive": {
+            "mae": 1.9183673468,
+            "rmse": 3.421421115242696,
+            "mean_poisson_deviance": 26.411565980228676
+          }
+        },
+        "next_period_baseline_values": {
+          "historical_mean": 1.5931232091690544,
+          "previous_period": 1.0,
+          "seasonal_naive": 1.0
+        }
+      }
+    },
+    "monthly": {
+      "period_count": 81,
+      "start_period": "2020-01",
+      "end_period": "2026-09",
+      "total_events": 556,
+      "nonzero_periods": 81,
+      "zero_periods": 0,
+      "zero_period_fraction": 0.0,
+      "mean_count": 6.864197530864198,
+      "median_count": 6.0,
+      "maximum_count": 46,
+      "seasonal_periods": 12,
+      "minimum_training_periods": 24,
+      "recommendation": "supported_for_initial_experiment",
+      "reason": "81 monthly observations support the defined rolling evaluation protocol.",
+      "baseline_evaluation": {
+        "evaluation_period": {
+          "first_test_period": "2022-01",
+          "last_test_period": "2026-09",
+          "test_origins": 57,
+          "minimum_training_periods": 24
+        },
+        "metrics": {
+          "historical_mean": {
+            "mae": 3.8501348193361142,
+            "rmse": 6.920609178331849,
+            "mean_poisson_deviance": 4.448690938598534
+          },
+          "previous_period": {
+            "mae": 5.5964912280701755,
+            "rmse": 9.574271077563381,
+            "mean_poisson_deviance": 7.280102097870067
+          },
+          "seasonal_naive": {
+            "mae": 4.842105263157895,
+            "rmse": 8.918736437922291,
+            "mean_poisson_deviance": 6.771607643331969
+          }
+        },
+        "next_period_baseline_values": {
+          "historical_mean": 6.864197530864198,
+          "previous_period": 1.0,
+          "seasonal_naive": 20.0
+        }
+      }
+    },
+    "yearly": {
+      "period_count": 7,
+      "start_period": "2020",
+      "end_period": "2026",
+      "total_events": 556,
+      "nonzero_periods": 7,
+      "zero_periods": 0,
+      "zero_period_fraction": 0.0,
+      "mean_count": 79.42857142857143,
+      "median_count": 72.0,
+      "maximum_count": 117,
+      "seasonal_periods": 1,
+      "minimum_training_periods": 3,
+      "last_period_is_partial": true,
+      "recommendation": "derive_from_monthly_not_direct_model",
+      "reason": "Only seven annual bins exist and 2026 is partial; aggregate monthly forecasts instead.",
+      "baseline_evaluation": {
+        "evaluation_period": {
+          "first_test_period": "2023",
+          "last_test_period": "2026",
+          "test_origins": 4,
+          "minimum_training_periods": 3
+        },
+        "metrics": {
+          "historical_mean": {
+            "mae": 17.445833333333336,
+            "rmse": 23.594268666116545,
+            "mean_poisson_deviance": 6.51122774138986
+          },
+          "previous_period": {
+            "mae": 20.5,
+            "rmse": 27.26719640887196,
+            "mean_poisson_deviance": 7.498028804727312
+          },
+          "seasonal_naive": {
+            "mae": 20.5,
+            "rmse": 27.26719640887196,
+            "mean_poisson_deviance": 7.498028804727312
+          }
+        },
+        "next_period_baseline_values": {
+          "historical_mean": 79.42857142857143,
+          "previous_period": 78.0,
+          "seasonal_naive": 78.0
+        }
+      }
+    }
+  },
+  "area_audit": {
+    "province": {
+      "assignment_method": "ADM2 point-in-polygon only; no nearest-province fallback",
+      "assigned_events": 57,
+      "represented_areas": 24,
+      "eligible_areas_under_screening_rule": 0,
+      "screening_rule": {
+        "minimum_events_per_area": 30,
+        "minimum_active_months_per_area": 24
+      },
+      "status": "not_supported_for_initial_model",
+      "reason": "Only 57 strict M5+ records are province-assigned and no province meets the screening rule."
+    },
+    "region": {
+      "assignment_available": false,
+      "status": "not_supported",
+      "reason": "No reviewed region assignment is present in the cleaned canonical dataset."
+    },
+    "city": {
+      "assignment_available": false,
+      "source_columns_found": [],
+      "status": "not_supported",
+      "reason": "The source has no reliable city assignment and the project has no city boundary layer."
+    },
+    "province_detail": [
+      {
+        "province_name": "Abra",
+        "strict_m5_plus_events": 4,
+        "active_months": 2
+      },
+      {
+        "province_name": "Agusan del Norte",
+        "strict_m5_plus_events": 2,
+        "active_months": 1
+      },
+      {
+        "province_name": "Agusan del Sur",
+        "strict_m5_plus_events": 4,
+        "active_months": 3
+      },
+      {
+        "province_name": "Aurora",
+        "strict_m5_plus_events": 1,
+        "active_months": 1
+      },
+      {
+        "province_name": "Bukidnon",
+        "strict_m5_plus_events": 3,
+        "active_months": 2
+      },
+      {
+        "province_name": "Cebu",
+        "strict_m5_plus_events": 2,
+        "active_months": 2
+      },
+      {
+        "province_name": "Compostela Valley",
+        "strict_m5_plus_events": 5,
+        "active_months": 3
+      },
+      {
+        "province_name": "Davao Oriental",
+        "strict_m5_plus_events": 4,
+        "active_months": 4
+      },
+      {
+        "province_name": "Davao del Sur",
+        "strict_m5_plus_events": 6,
+        "active_months": 5
+      },
+      {
+        "province_name": "Dinagat Islands",
+        "strict_m5_plus_events": 1,
+        "active_months": 1
+      },
+      {
+        "province_name": "Eastern Samar",
+        "strict_m5_plus_events": 2,
+        "active_months": 2
+      },
+      {
+        "province_name": "Ilocos Norte",
+        "strict_m5_plus_events": 2,
+        "active_months": 2
+      },
+      {
+        "province_name": "Ilocos Sur",
+        "strict_m5_plus_events": 2,
+        "active_months": 2
+      },
+      {
+        "province_name": "Leyte",
+        "strict_m5_plus_events": 2,
+        "active_months": 2
+      },
+      {
+        "province_name": "Maguindanao",
+        "strict_m5_plus_events": 3,
+        "active_months": 3
+      },
+      {
+        "province_name": "Negros Occidental",
+        "strict_m5_plus_events": 1,
+        "active_months": 1
+      },
+      {
+        "province_name": "Northern Samar",
+        "strict_m5_plus_events": 1,
+        "active_months": 1
+      },
+      {
+        "province_name": "Occidental Mindoro",
+        "strict_m5_plus_events": 3,
+        "active_months": 3
+      },
+      {
+        "province_name": "Oriental Mindoro",
+        "strict_m5_plus_events": 1,
+        "active_months": 1
+      },
+      {
+        "province_name": "Samar",
+        "strict_m5_plus_events": 3,
+        "active_months": 3
+      },
+      {
+        "province_name": "South Cotabato",
+        "strict_m5_plus_events": 1,
+        "active_months": 1
+      },
+      {
+        "province_name": "Surigao del Sur",
+        "strict_m5_plus_events": 1,
+        "active_months": 1
+      },
+      {
+        "province_name": "Tarlac",
+        "strict_m5_plus_events": 2,
+        "active_months": 2
+      },
+      {
+        "province_name": "Zambales",
+        "strict_m5_plus_events": 1,
+        "active_months": 1
+      }
+    ]
+  },
+  "interface_recommendation": {
+    "initial_supported_controls": [
+      "Philippines-wide",
+      "Monthly"
+    ],
+    "deferred_controls": [
+      "Weekly",
+      "Yearly direct model",
+      "Region",
+      "Province",
+      "City"
+    ],
+    "reason": "Only national monthly forecasting currently meets the documented evidence and scope requirements."
+  }
+}
