@@ -1,6 +1,8 @@
 {
   "task": "Forecast monthly PHIVOLCS M5+ catalogue record counts",
   "source_name": "PHIVOLCS",
+  "import_id": "phivolcs-2020-2026-m5plus-v1",
+  "input_sha256": "a8c66ac564a37bbee90a1995cbf03b92929c46e3b58794aa006c50eee40cb73d",
   "input_dataset": "cleaned_phivolcs_2020_2026.csv",
   "observed_months": 81,
   "observed_start_month": "2020-01",
@@ -15,6 +17,7 @@
     "seasonal_period_months": 12,
     "poisson_alpha": 1.0
   },
+  "model_selection_rule": "lowest rolling one-step MAE; RMSE then model name break ties",
   "evaluation": {
     "evaluation_period": {
       "first_test_month": "2022-01",

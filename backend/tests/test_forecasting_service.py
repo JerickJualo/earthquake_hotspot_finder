@@ -6,6 +6,7 @@ from app.services.forecasting_service import (
     evaluate_models,
     forecast_future,
     load_monthly_counts,
+    run_forecast,
 )
 
 
@@ -53,3 +54,18 @@ def test_load_monthly_counts_fills_missing_months(tmp_path):
 def test_evaluation_rejects_short_series():
     with pytest.raises(ValueError, match="monthly observations"):
         evaluate_models(_monthly_frame(12), ForecastConfig(minimum_training_months=24))
+
+
+def test_run_forecast_rejects_non_phivolcs_or_mixed_import(tmp_path):
+    dates = pd.date_range("2020-01-01", periods=36, freq="MS", tz="UTC")
+    input_path = tmp_path / "cleaned.csv"
+    pd.DataFrame(
+        {
+            "occurred_at": dates,
+            "magnitude": [5.1] * 36,
+            "source_name": ["USGS"] * 36,
+            "import_id": ["usgs-2025-development-v1"] * 36,
+        }
+    ).to_csv(input_path, index=False)
+    with pytest.raises(ValueError, match="PHIVOLCS source"):
+        run_forecast(input_path, tmp_path / "outputs")

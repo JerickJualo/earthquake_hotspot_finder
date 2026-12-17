@@ -33,7 +33,7 @@ The PHIVOLCS onboarding pathway is now implemented. The PHIVOLCS workbook is loa
 
 The PHIVOLCS results are still descriptive historical catalogue results, not earthquake predictions or hazard conclusions. The supplied PHIVOLCS parameters may be recalculated and the file ends on September 1, 2026. The application keeps source provenance, canonical schema mapping, raw/processed/imported data separation, and controlled dataset replacement independent of any one provider.
 
-The experimental forecasting task is now defined separately from K-Means: forecast strict PHIVOLCS M5+ catalogue record counts by month using a seasonal-naive baseline and Poisson regression. These are dataset-relative count forecasts, not earthquake predictions or warnings. See [FORECASTING_METHODS.md](docs/FORECASTING_METHODS.md) and [forecast findings](docs/forecast_phivolcs/FORECASTING_FINDINGS.md).
+The predictive-model phase is now formally defined separately from K-Means: forecast strict PHIVOLCS M5+ catalogue record counts by month using a seasonal-naive baseline and Poisson regression. The target, forecast period, evaluation protocol, provenance safeguards, and limitations are recorded in [PREDICTIVE_MODEL_PHASE.md](docs/PREDICTIVE_MODEL_PHASE.md). These are dataset-relative count forecasts, not earthquake predictions or warnings. See [FORECASTING_METHODS.md](docs/FORECASTING_METHODS.md) and [forecast findings](docs/forecast_phivolcs/FORECASTING_FINDINGS.md).
 
 ## Technology foundation
 

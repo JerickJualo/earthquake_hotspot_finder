@@ -8,6 +8,7 @@ so future observations are never used to train an earlier forecast.
 from __future__ import annotations
 
 import json
+import hashlib
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -16,6 +17,18 @@ import numpy as np
 import pandas as pd
 from sklearn.linear_model import PoissonRegressor
 from sklearn.metrics import mean_absolute_error, mean_poisson_deviance, mean_squared_error
+
+
+EXPECTED_PHIVOLCS_SOURCE = "PHIVOLCS"
+EXPECTED_PHIVOLCS_IMPORT_ID = "phivolcs-2020-2026-m5plus-v1"
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 @dataclass(frozen=True)
@@ -206,8 +219,20 @@ def run_forecast(
     future.to_csv(output_dir / "future_forecast.csv", index=False)
 
     below_threshold_count = 0
-    source_name = "PHIVOLCS"
     frame = pd.read_csv(input_path)
+    source_names = sorted(str(value) for value in frame["source_name"].dropna().unique())
+    import_ids = sorted(str(value) for value in frame["import_id"].dropna().unique())
+    if source_names != [EXPECTED_PHIVOLCS_SOURCE]:
+        raise ValueError(
+            "Forecast input must contain only the PHIVOLCS source; "
+            f"received source names: {source_names}"
+        )
+    if import_ids != [EXPECTED_PHIVOLCS_IMPORT_ID]:
+        raise ValueError(
+            "Forecast input must contain only the controlled PHIVOLCS import; "
+            f"received import IDs: {import_ids}"
+        )
+    source_name = EXPECTED_PHIVOLCS_SOURCE
     if "magnitude" in frame.columns:
         below_threshold_count = int(
             (
@@ -218,6 +243,8 @@ def run_forecast(
     report = {
         "task": "Forecast monthly PHIVOLCS M5+ catalogue record counts",
         "source_name": source_name,
+        "import_id": import_ids[0],
+        "input_sha256": _sha256(input_path),
         "input_dataset": input_path.name,
         "observed_months": int(len(monthly)),
         "observed_start_month": monthly["month"].min().strftime("%Y-%m"),
@@ -226,6 +253,7 @@ def run_forecast(
         "analyzed_m5_plus_records": int(monthly["earthquake_count"].sum()),
         "below_stated_m5_records_excluded_from_target": below_threshold_count,
         "configuration": asdict(config),
+        "model_selection_rule": "lowest rolling one-step MAE; RMSE then model name break ties",
         "evaluation": {
             key: value for key, value in evaluation.items() if key != "rolling_predictions"
         },

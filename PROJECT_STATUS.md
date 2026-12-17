@@ -1,7 +1,7 @@
 # Project Status
 
 **Last updated:** 2026-12-17
-**Current phase:** Phase 10 - Final Testing and Documentation complete; PHIVOLCS dashboard validation complete
+**Current phase:** Phase 11 - Predictive-model phase defined, implemented, and validated
 **Frontend development:** Introduction landing page, Map Dashboard, and production build verified
 **Database status:** Local PostgreSQL migration, separate USGS/PHIVOLCS imports, and verification completed successfully
 
@@ -74,6 +74,7 @@ PHIVOLCS and USGS remain separate source imports. The application does not merge
 - Updated the dashboard default import and source labels to the PHIVOLCS M5+ catalogue while retaining the USGS import separately.
 - Completed the PHIVOLCS dashboard validation pass for scope, API-backed map/province/chart/cluster data, source labels, disclaimers, and dataset separation. See [PHIVOLCS_DASHBOARD_VALIDATION.md](docs/PHIVOLCS_DASHBOARD_VALIDATION.md).
 - Defined and implemented the experimental monthly PHIVOLCS M5+ count-forecasting workflow with seasonal-naive and Poisson-regression comparison. Province-level prediction remains intentionally unsupported. See [FORECASTING_METHODS.md](docs/FORECASTING_METHODS.md).
+- Added the formal predictive-model phase definition, locked target/period/metrics/limitations, source/import safeguards, input hashing, and acceptance checklist in [PREDICTIVE_MODEL_PHASE.md](docs/PREDICTIVE_MODEL_PHASE.md).
 - Extended the summary API response to preserve chart-ready magnitude, depth, and province distributions.
 - Verified the frontend production build with Vite.
 - Added Leaflet and React-Leaflet for the geographic map with clustered event popups.
