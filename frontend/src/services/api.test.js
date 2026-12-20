@@ -54,9 +54,10 @@ describe("API client", () => {
       geography: "philippines",
       time_scale: "month",
       horizon: 6,
+      model: "historical_mean",
     })).resolves.toEqual({ selected_model: "historical_mean" });
     expect(fetchMock).toHaveBeenCalledWith(
-      "http://localhost:8000/api/v1/analytics/forecast?import_id=phivolcs-2020-2026-m5plus-v1&geography=philippines&time_scale=month&horizon=6",
+      "http://localhost:8000/api/v1/analytics/forecast?import_id=phivolcs-2020-2026-m5plus-v1&geography=philippines&time_scale=month&horizon=6&model=historical_mean",
     );
   });
 });

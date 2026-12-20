@@ -40,4 +40,4 @@ Earthquakes are not deterministically predictable from this catalogue, and the a
 
 ## User interface and API
 
-The separate `Experimental Forecast` page calls `GET /api/v1/analytics/forecast`. It contains area and time-scale controls, expected counts, uncertainty ranges, a historical-baseline comparison chart, model explanation, source/import labels, and limitations. See [FORECAST_API.md](FORECAST_API.md).
+The separate `Experimental Forecast` page calls `GET /api/v1/analytics/forecast`. It contains area, time-scale, and model controls; expected counts; uncertainty ranges; a historical-baseline comparison chart; a comparison table for Historical Average, Poisson Regression, and Negative Binomial Regression; model explanations; source/import labels; and limitations. The Historical Average remains the default recommended method, while the other two methods can be selected for inspection. See [FORECAST_API.md](FORECAST_API.md).

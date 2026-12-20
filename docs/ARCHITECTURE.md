@@ -72,7 +72,7 @@ Leaflet uses OpenStreetMap tiles for geographic context and plots only coordinat
 - Offshore/unassigned and outside-scope candidates retain explicit statuses.
 - Cluster labels are identifiers, not hazard rankings. K-Means uses geographic coordinates, not a prediction model.
 - The forecasting service models monthly catalogue counts only; it is not an earthquake-occurrence, hazard, or warning model.
-- The predictive-model phase is report-only; forecast outputs are not presented as dashboard facts or current activity.
+- The predictive-model phase is exposed only in the clearly labelled Experimental Forecast page; outputs remain dataset-relative estimates, not current activity or dashboard facts about hazard.
 - USGS and PHIVOLCS records are not automatically merged.
 - PHIVOLCS onboarding is implemented through independent inspection, canonical mapping, validation, controlled import, and rerun EDA/K-Means/API/frontend outputs.
 - The UI includes source references for USGS, geoBoundaries, and PHIVOLCS, and a scientific disclaimer.

@@ -24,6 +24,11 @@ from sklearn.metrics import mean_absolute_error, mean_poisson_deviance, mean_squ
 
 EXPECTED_PHIVOLCS_SOURCE = "PHIVOLCS"
 EXPECTED_PHIVOLCS_IMPORT_ID = "phivolcs-2020-2026-m5plus-v1"
+EXPERIMENTAL_FORECAST_MODELS = (
+    "historical_mean",
+    "poisson_regression",
+    "negative_binomial",
+)
 
 
 def _sha256(path: Path) -> str:
@@ -92,7 +97,9 @@ def monthly_counts_from_frame(
 
 
 def forecast_from_frame(
-    frame: pd.DataFrame, config: ForecastConfig
+    frame: pd.DataFrame,
+    config: ForecastConfig,
+    model_name: str | None = None,
 ) -> dict[str, Any]:
     """Run the approved forecast on canonical database records."""
 
@@ -108,12 +115,23 @@ def forecast_from_frame(
         raise ValueError(
             f"Forecast accepts only {EXPECTED_PHIVOLCS_IMPORT_ID}; received {import_ids}"
         )
+    if model_name is not None and model_name not in EXPERIMENTAL_FORECAST_MODELS:
+        allowed = ", ".join(EXPERIMENTAL_FORECAST_MODELS)
+        raise ValueError(f"Unsupported forecast model {model_name!r}; choose one of: {allowed}")
     monthly = monthly_counts_from_frame(
         frame, minimum_magnitude=config.target_minimum_magnitude
     )
     evaluation = evaluate_models(monthly, config)
-    future = forecast_future(monthly, config, evaluation["selected_model"])
-    return {"monthly": monthly, "evaluation": evaluation, "future": future}
+    recommended_model = evaluation["selected_model"]
+    selected_model = model_name or recommended_model
+    future = forecast_future(monthly, config, selected_model)
+    return {
+        "monthly": monthly,
+        "evaluation": evaluation,
+        "future": future,
+        "selected_model": selected_model,
+        "recommended_model": recommended_model,
+    }
 
 
 def _feature_frame(months: pd.Series | pd.DatetimeIndex, start_index: int = 0) -> pd.DataFrame:

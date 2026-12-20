@@ -100,7 +100,14 @@ const DEFAULT_FORECAST_FILTERS = {
   area: "Philippines",
   time_scale: "month",
   horizon: "6",
+  model: "historical_mean",
 };
+
+const FORECAST_MODEL_OPTIONS = [
+  { value: "historical_mean", label: "Historical Average", plain: "Uses the average number of records in the available history." },
+  { value: "poisson_regression", label: "Poisson Regression", plain: "Looks for a gradual trend and repeating yearly pattern in the record counts." },
+  { value: "negative_binomial", label: "Negative Binomial Regression", plain: "Allows for larger variation between monthly record counts." },
+];
 
 function formatNumber(value, digits = 0) {
   if (value === null || value === undefined || Number.isNaN(Number(value))) return "—";
@@ -588,6 +595,12 @@ export function ForecastControls({ draft, setDraft, onSubmit, onReset, loading }
         </label>
         <label><span>Area</span><input value={draft.area} readOnly aria-label="Forecast area" /></label>
         <label>
+          <span>Model to display</span>
+          <select aria-label="Forecast model" value={draft.model} onChange={(event) => update("model", event.target.value)}>
+            {FORECAST_MODEL_OPTIONS.map((option) => <option value={option.value} key={option.value}>{option.label}{option.value === "historical_mean" ? " (recommended)" : ""}</option>)}
+          </select>
+        </label>
+        <label>
           <span>Forecast period</span>
           <select value={draft.time_scale} onChange={(event) => update("time_scale", event.target.value)}>
             <option value="month">Month</option>
@@ -655,6 +668,18 @@ function ForecastReadingGuide() {
   );
 }
 
+function ForecastModelComparison({ forecast }) {
+  const recommendedModel = forecast.recommended_model || forecast.selected_model;
+  return (
+    <section className="panel forecast-model-comparison" aria-label="Forecast model comparison">
+      <div className="panel-heading"><div><p className="section-kicker">Compare the methods</p><h2>Which method performed better?</h2></div><span className="panel-unit">historical testing</span></div>
+      <p className="panel-copy">All three methods were tested against earlier PHIVOLCS months. A lower error score means the method was closer to the actual historical counts. It does not guarantee better future performance.</p>
+      <div className="table-scroll"><table className="forecast-table model-comparison-table"><thead><tr><th>Method</th><th>Average error</th><th>Large-error score</th><th>Count-data score</th><th>Status</th></tr></thead><tbody>{FORECAST_MODEL_OPTIONS.map((option) => { const metric = forecast.metrics?.[option.value]; const recommended = option.value === recommendedModel; const displayed = option.value === forecast.selected_model; return <tr key={option.value} className={recommended ? "recommended-model-row" : ""}><td><strong>{option.label}</strong><br /><span className="table-subtext">{option.plain}</span></td><td>{metric ? formatNumber(metric.mae, 3) : "—"}</td><td>{metric ? formatNumber(metric.rmse, 3) : "—"}</td><td>{metric ? formatNumber(metric.mean_poisson_deviance, 3) : "—"}</td><td>{recommended ? <span className="model-status recommended">Recommended</span> : displayed ? <span className="model-status displayed">Displayed now</span> : <span className="model-status">Comparison</span>}</td></tr>; })}</tbody></table></div>
+      <p className="small-note">Recommended means this method performed best under the current selection rule for this dataset. You may still choose another method to inspect its result.</p>
+    </section>
+  );
+}
+
 export function ExperimentalForecastPage() {
   const [draft, setDraft] = useState(DEFAULT_FORECAST_FILTERS);
   const [applied, setApplied] = useState(DEFAULT_FORECAST_FILTERS);
@@ -702,11 +727,13 @@ export function ExperimentalForecastPage() {
       ) : forecast ? (
         <>
           <section className="summary-grid forecast-summary" aria-label="Forecast summary">
-            <SummaryCard label="Method used" value={modelLabel(forecast.selected_model)} detail="Chosen after testing the available history" accent="green" />
+            <SummaryCard label="Method shown" value={modelLabel(forecast.selected_model)} detail={forecast.selected_model_is_recommended ? "Recommended for this dataset" : `Comparison with ${modelLabel(forecast.recommended_model)}`} accent="green" />
             <SummaryCard label="Records studied (magnitude 5+)" value={formatNumber(forecast.analyzed_m5_plus_record_count)} detail={`${forecast.observed_start_month} — ${forecast.observed_end_month}`} accent="blue" />
             <SummaryCard label="First estimate" value={`${formatNumber(forecast.forecast[0]?.expected_count, 1)} records`} detail={formatForecastPeriod(forecast.forecast[0]?.period)} accent="coral" />
             <SummaryCard label="Source" value="PHIVOLCS" detail="Separate controlled import; USGS excluded" accent="violet" />
           </section>
+          <ForecastModelComparison forecast={forecast} />
+          {!forecast.selected_model_is_recommended && <section className="model-selection-note"><strong>Comparison mode:</strong> You are viewing {modelLabel(forecast.selected_model)}. The current recommended method is {modelLabel(forecast.recommended_model)} because it performed better during historical testing.</section>}
           <section className="forecast-result-grid">
             <article className="panel"><div className="panel-heading"><div><p className="section-kicker">Visual comparison</p><h2>Estimate and past average</h2></div><span className="panel-unit">number of records</span></div><ForecastComparisonChart points={forecast.forecast} /><p className="small-note">Green bars show the estimate for each future period. Blue bars show the average from the available past records.</p></article>
             <article className="panel forecast-explanation"><div className="panel-heading"><div><p className="section-kicker">How to read this</p><h2>{modelLabel(forecast.selected_model)}</h2></div></div><p className="panel-copy">{modelExplanation(forecast.selected_model)} The service also checks whether this method performs better than simple historical comparisons before using it.</p><div className="mini-callout"><strong>{formatNumber(forecast.historical_comparison.historical_mean_monthly_count, 2)}</strong><span>average records per month in the available history</span></div><details className="technical-details"><summary>Show technical method names</summary><p>Historical average, previous period, same period last year, Poisson count model, and overdispersed count model are compared using time-ordered testing.</p></details><p className="small-note">Source: {forecast.source_name} · dataset version: {forecast.import_id}. Target: records with magnitude 5.0 or above.</p></article>

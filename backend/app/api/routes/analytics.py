@@ -25,6 +25,7 @@ from app.services.clustering_service import (
     summarize_clusters,
 )
 from app.services.forecasting_service import (
+    EXPERIMENTAL_FORECAST_MODELS,
     EXPECTED_PHIVOLCS_IMPORT_ID,
     EXPECTED_PHIVOLCS_SOURCE,
     ForecastConfig,
@@ -84,6 +85,7 @@ def experimental_forecast(
     area: str = Query("Philippines"),
     time_scale: str = Query("month"),
     horizon: int = Query(6, ge=1, le=12),
+    model: str | None = Query(None),
     session: Session = Depends(get_db),
 ) -> ForecastResponse:
     """Return only approved PHIVOLCS-wide experimental count forecasts."""
@@ -108,6 +110,12 @@ def experimental_forecast(
             status_code=422,
             detail="Yearly requests support at most three 12-month periods derived from monthly forecasts.",
         )
+    if model is not None and model not in EXPERIMENTAL_FORECAST_MODELS:
+        allowed = ", ".join(EXPERIMENTAL_FORECAST_MODELS)
+        raise HTTPException(
+            status_code=422,
+            detail=f"Unsupported forecast model; choose one of: {allowed}",
+        )
 
     params = EarthquakeFilterParams(import_id=import_id)
     events = _all_filtered_events(session, params)
@@ -118,12 +126,15 @@ def experimental_forecast(
         result = forecast_from_frame(
             frame,
             ForecastConfig(horizon_months=horizon if time_scale.lower() == "month" else horizon * 12),
+            model_name=model,
         )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     monthly = result["monthly"]
     evaluation = result["evaluation"]
+    selected_model = result["selected_model"]
+    recommended_model = result["recommended_model"]
     future = result["future"].copy()
     if time_scale.lower() == "year":
         future["year_group"] = [index // 12 for index in range(len(future))]
@@ -177,7 +188,9 @@ def experimental_forecast(
         observed_end_month=monthly["month"].max().strftime("%Y-%m"),
         input_record_count=len(events),
         analyzed_m5_plus_record_count=int(monthly["earthquake_count"].sum()),
-        selected_model=evaluation["selected_model"],
+        selected_model=selected_model,
+        recommended_model=recommended_model,
+        selected_model_is_recommended=selected_model == recommended_model,
         selected_model_reason=evaluation["selected_model_reason"],
         historical_comparison={
             "historical_mean_monthly_count": float(monthly["earthquake_count"].mean()),

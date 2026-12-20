@@ -71,7 +71,7 @@ The current forecast output therefore uses the historical mean, with a 95% Negat
 - [x] Scientific limitations documented
 - [x] Backend tests and frontend regression/build checks passed
 - [x] Forecast API rejects unsupported geography, weekly requests, non-PHIVOLCS imports, and insufficient data
-- [x] Separate frontend forecast page includes controls, comparison chart, source labels, and limitations
+- [x] Separate frontend forecast page includes area/time/model controls, comparison chart, model metrics, source labels, and limitations
 
 Run the phase from `backend/`:
 

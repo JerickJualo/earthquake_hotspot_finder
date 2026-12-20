@@ -103,6 +103,8 @@ class ForecastResponse(BaseModel):
     input_record_count: int
     analyzed_m5_plus_record_count: int
     selected_model: str
+    recommended_model: str
+    selected_model_is_recommended: bool
     selected_model_reason: str
     historical_comparison: dict[str, Any]
     metrics: dict[str, dict[str, float]]

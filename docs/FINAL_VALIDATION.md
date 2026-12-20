@@ -54,7 +54,7 @@ The PHIVOLCS database import completed under `phivolcs-2020-2026-m5plus-v1` with
 
 ## Experimental forecasting validation
 
-The separate monthly-count forecasting workflow was run against the cleaned PHIVOLCS dataset. It analyzed 556 strict M5+ records across 81 monthly observations, compared a seasonal-naive baseline with Poisson regression using 57 rolling one-step test origins, and selected Poisson regression by lowest MAE. These results are dataset-relative experimental count forecasts, not earthquake predictions, warnings, or hazard conclusions. Details are in [FORECASTING_METHODS.md](FORECASTING_METHODS.md) and `forecast_phivolcs/FORECASTING_FINDINGS.md`.
+The separate monthly-count forecasting workflow was run against the cleaned PHIVOLCS dataset. It analyzed 556 strict M5+ records across 81 monthly observations, compared historical-average, previous-period, seasonal-naive, Poisson, and Negative Binomial methods using 57 rolling one-step test origins, and currently recommends the historical average because it has the lowest reported error scores under the selection rule. The Experimental Forecast page allows all three main outputs—Historical Average, Poisson Regression, and Negative Binomial Regression—to be inspected while preserving the recommendation label. These results are dataset-relative experimental count forecasts, not earthquake predictions, warnings, or hazard conclusions. Details are in [FORECASTING_METHODS.md](FORECASTING_METHODS.md), [FORECAST_API.md](FORECAST_API.md), and `forecast_phivolcs/FORECASTING_FINDINGS.md`.
 
 ## Known release limitations
 

@@ -198,7 +198,7 @@ button:disabled { cursor: wait; opacity: 0.6; }
 
 .landing-forecast-cta { display: block; margin-top: 0.65rem; }
 .forecast-page-content { max-width: 1180px; margin: 0 auto; }
-.forecast-control-grid { display: grid; grid-template-columns: repeat(4, minmax(130px, 1fr)) auto; gap: 0.75rem; align-items: end; }
+.forecast-control-grid { display: grid; grid-template-columns: repeat(5, minmax(130px, 1fr)) auto; gap: 0.75rem; align-items: end; }
 .forecast-summary { margin-top: 1rem; }
 .forecast-result-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.65fr); gap: 0.85rem; margin-bottom: 0.85rem; }
 .forecast-chart { height: 300px; }
@@ -216,6 +216,15 @@ button:disabled { cursor: wait; opacity: 0.6; }
 .forecast-table-panel { margin-bottom: 0.85rem; }
 .forecast-table { min-width: 700px; }
 .forecast-table td strong { color: var(--teal); }
+.forecast-model-comparison { margin-bottom: 0.85rem; }
+.model-comparison-table { min-width: 780px; }
+.model-comparison-table td { vertical-align: top; }
+.model-comparison-table .recommended-model-row { background: rgba(102, 217, 194, 0.08); }
+.table-subtext { color: var(--muted); font-size: 0.66rem; line-height: 1.4; }
+.model-status { display: inline-block; padding: 0.25rem 0.45rem; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 0.62rem; white-space: nowrap; }
+.model-status.recommended { border-color: rgba(102, 217, 194, 0.4); color: var(--teal); background: rgba(102, 217, 194, 0.08); }
+.model-status.displayed { border-color: rgba(109, 181, 255, 0.4); color: var(--blue); background: rgba(109, 181, 255, 0.08); }
+.model-selection-note { margin-bottom: 0.85rem; padding: 0.85rem 1rem; border: 1px solid rgba(244, 184, 96, 0.35); border-radius: 12px; color: #e7c98f; background: rgba(57, 45, 28, 0.28); font-size: 0.75rem; line-height: 1.5; }
 .forecast-disclaimer { margin-top: 0.85rem; padding: 1.35rem; border: 1px solid rgba(244, 184, 96, 0.35); border-radius: 16px; background: rgba(57, 45, 28, 0.25); }
 .forecast-disclaimer .section-kicker { color: var(--gold); }
 .forecast-disclaimer h2 { margin-bottom: 0.7rem; color: #f4e2bd; font-size: 1.2rem; }

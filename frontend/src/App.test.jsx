@@ -84,7 +84,7 @@ describe("ForecastControls", () => {
     const onReset = vi.fn();
     render(
       <ForecastControls
-        draft={{ geography: "philippines", area: "Philippines", time_scale: "month", horizon: "6" }}
+        draft={{ geography: "philippines", area: "Philippines", time_scale: "month", horizon: "6", model: "historical_mean" }}
         setDraft={setDraft}
         onSubmit={vi.fn((event) => event.preventDefault())}
         onReset={onReset}
@@ -94,9 +94,12 @@ describe("ForecastControls", () => {
 
     expect(screen.getByLabelText("Forecast area").value).toBe("Philippines");
     expect(screen.getByRole("option", { name: "City (not available yet)" }).disabled).toBe(true);
-    fireEvent.change(screen.getByLabelText("Forecast period"), { target: { value: "year" } });
+    fireEvent.change(screen.getByLabelText("Forecast model"), { target: { value: "poisson_regression" } });
     expect(setDraft).toHaveBeenCalledTimes(1);
-    expect(setDraft.mock.calls[0][0]({ geography: "philippines", area: "Philippines", time_scale: "month", horizon: "6" })).toMatchObject({ time_scale: "year", horizon: "1" });
+    expect(setDraft.mock.calls[0][0]({ geography: "philippines", area: "Philippines", time_scale: "month", horizon: "6", model: "historical_mean" })).toMatchObject({ model: "poisson_regression" });
+    fireEvent.change(screen.getByLabelText("Forecast period"), { target: { value: "year" } });
+    expect(setDraft).toHaveBeenCalledTimes(2);
+    expect(setDraft.mock.calls[1][0]({ geography: "philippines", area: "Philippines", time_scale: "month", horizon: "6", model: "historical_mean" })).toMatchObject({ time_scale: "year", horizon: "1" });
     fireEvent.click(screen.getByRole("button", { name: "Reset" }));
     expect(onReset).toHaveBeenCalledTimes(1);
   });

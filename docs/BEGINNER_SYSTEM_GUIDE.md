@@ -371,6 +371,8 @@ The models were compared using error measures. In simple language, these measure
 
 The current selected method is the historical average because the more complex models did not consistently perform better.
 
+The Experimental Forecast page now lets the user choose which of these three main outputs to display: Historical Average, Poisson Regression, or Negative Binomial Regression. The page still marks the historically best-performing method as “Recommended.” Choosing another method is comparison mode; it does not change the recommendation or turn the result into an earthquake prediction.
+
 Current result:
 
 | Result | Meaning |

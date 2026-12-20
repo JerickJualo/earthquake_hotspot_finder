@@ -194,6 +194,23 @@ def test_forecast_endpoint_supports_only_approved_phivolcs_scope():
         assert monthly_payload["forecast"][0]["lower_95"] >= 0
         assert monthly_payload["forecast"][0]["upper_95"] >= monthly_payload["forecast"][0]["expected_count"]
 
+        poisson = client.get(
+            "/api/v1/analytics/forecast",
+            params={"import_id": EXPECTED_PHIVOLCS_IMPORT_ID, "model": "poisson_regression", "horizon": 2},
+        )
+        assert poisson.status_code == 200
+        poisson_payload = poisson.json()
+        assert poisson_payload["selected_model"] == "poisson_regression"
+        assert poisson_payload["recommended_model"] == "historical_mean"
+        assert poisson_payload["selected_model_is_recommended"] is False
+        assert poisson_payload["forecast"][0]["model"] == "poisson_regression"
+
+        invalid_model = client.get(
+            "/api/v1/analytics/forecast",
+            params={"import_id": EXPECTED_PHIVOLCS_IMPORT_ID, "model": "random_forest"},
+        )
+        assert invalid_model.status_code == 422
+
         yearly = client.get(
             "/api/v1/analytics/forecast",
             params={"import_id": EXPECTED_PHIVOLCS_IMPORT_ID, "time_scale": "year", "horizon": 1},
